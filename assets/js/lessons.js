@@ -714,10 +714,79 @@
   L({
     id: "riddles", guide: "aria", art: "abacus", page: 1, icon: "🔮", title: "Кристал Мудрості", teacher: "Професорка Арія та Луна", story: "B07",
     skill: "Логіка",
-    intro: "У Бібліотеці загадок книги розмовляють — і загадують загадки! Розгадай щонайменше 5 із 6, і Кристал Мудрості засвітиться. Не поспішай: медальйон Луни світиться, коли думаєш.",
+    intro: "У Бібліотеці загадок книги оживають і загадують загадки! Кожна розгадана загадка запалює грань Кристала Мудрості — їх шість. Запали хоча б 5! Не поспішай, а якщо важко — медальйон Луни двічі підкаже, прибравши хибну відповідь.",
     moral: "Головний код СилаВолії — не числа, а наші таланти, об'єднані разом.",
+    /* Бібліотека загадок: ожила книжка загадує загадку, відповіді — кристалики-уламки,
+       розгадана загадка запалює грань шестикутного Кристала Мудрості; медальйон Луни прибирає хибну відповідь (2 рази). */
     run(area, done) {
-      quiz(area, done, pick(RIDDLES, 6).map(([q, ok, bad, why]) => ({ q: esc(q), ok, bad, after: why })), 5, "Кристал Мудрості сяє — загадки тобі під силу!");
+      const items = pick(RIDDLES, 6), NEED = 5, BOOKS = ["#e8692e", "#4f8fd8", "#3aa57a", "#a76bd2", "#d8a23a", "#d8577f"];
+      let i = 0, right = 0, hints = 2;
+      area.innerHTML = `<div class="rd-top">
+          <svg class="rd-crystal" id="cry" viewBox="-60 -60 120 120" aria-label="Кристал Мудрості: граней 0 з 6">
+            ${[0, 1, 2, 3, 4, 5].map((k) => { const a1 = (k * 60 - 90) * Math.PI / 180, a2 = ((k + 1) * 60 - 90) * Math.PI / 180;
+              return `<polygon class="rd-facet" data-k="${k}" points="0,0 ${(52 * Math.cos(a1)).toFixed(1)},${(52 * Math.sin(a1)).toFixed(1)} ${(52 * Math.cos(a2)).toFixed(1)},${(52 * Math.sin(a2)).toFixed(1)}"/>`; }).join("")}
+            <polygon class="rd-rim" points="${[0, 1, 2, 3, 4, 5].map((k) => { const a = (k * 60 - 90) * Math.PI / 180; return `${(52 * Math.cos(a)).toFixed(1)},${(52 * Math.sin(a)).toFixed(1)}`; }).join(" ")}"/>
+          </svg>
+          <div class="rd-stat"><span>Загадка <b id="ri">1</b> / ${items.length}</span><span>✨ <b id="rr">0</b> / ${NEED}</span>
+            <button class="rd-hint" id="rh" type="button" title="Медальйон Луни: прибрати хибну відповідь"><img src="${IMG}heroes/luna.jpg" alt=""> 🔮 <b id="rhn">${hints}</b></button></div>
+        </div>
+        <div class="rd-library" id="lib"></div>`;
+      const lib = $("#lib", area), facets = [...area.querySelectorAll(".rd-facet")], cry = $("#cry", area), hb = $("#rh", area);
+      function ask() {
+        const [q, ok, bad, why] = items[i], opts = shuffle([ok, ...bad]);
+        $("#ri", area).textContent = i + 1;
+        facets.forEach((f, k) => f.classList.toggle("now", k === i));
+        lib.innerHTML = `<div class="rd-scene" style="--bk:${BOOKS[i % BOOKS.length]}">
+            <div class="rd-book talking" aria-hidden="true"><span class="rd-eye"></span><span class="rd-eye"></span><span class="rd-mouth"></span></div>
+            <div class="rd-bubble"><p class="question">${esc(q)}</p></div>
+          </div>
+          <div class="rd-shards">${opts.map((o) => `<button class="rd-shard" type="button"><span>${esc(o)}</span></button>`).join("")}</div>
+          <div id="rfb" aria-live="polite"></div><div class="qnext" id="rnx"></div>`;
+        setTimeout(() => { const bk = $(".rd-book", lib); if (bk) bk.classList.remove("talking"); }, 1800);
+        hb.disabled = hints <= 0;
+        const rfb = $("#rfb", lib), rnx = $("#rnx", lib);
+        lib.querySelectorAll(".rd-shard").forEach((btn) => btn.addEventListener("click", () => {
+          if (rnx.childElementCount) return;
+          const good = btn.textContent === ok;
+          hb.disabled = true;
+          lib.querySelectorAll(".rd-shard").forEach((x) => { x.disabled = true; if (x.textContent === ok) x.classList.add("right"); });
+          const book = $(".rd-book", lib);
+          if (good) {
+            right++; sfx.good(); $("#rr", area).textContent = right;
+            // уламок летить у кристал
+            const a0 = btn.getBoundingClientRect(), c0 = cry.getBoundingClientRect();
+            btn.style.setProperty("--fx", (c0.left + c0.width / 2 - a0.left - a0.width / 2) + "px"); btn.style.setProperty("--fy", (c0.top + c0.height / 2 - a0.top - a0.height / 2) + "px");
+            btn.classList.add("fly");
+            setTimeout(() => { facets[i].classList.add("lit"); cry.classList.remove("glow"); void cry.getBoundingClientRect(); cry.classList.add("glow"); }, 550);
+            book.classList.add("happy");
+            rfb.innerHTML = teacherSay("aria", `Розгадано! ${esc(why)}`, "happy", "fb-ok");
+          } else {
+            btn.classList.add("wrong"); sfx.soft(); facets[i].classList.add("dark"); book.classList.add("puzzled");
+            rfb.innerHTML = teacherSay("aria", `Ця загадка хитра! ${esc(why)}`, "talk", "fb-no");
+          }
+          cry.setAttribute("aria-label", `Кристал Мудрості: граней ${right} з 6`);
+          const last = i + 1 >= items.length;
+          rnx.innerHTML = `<button class="btn" type="button">${last ? "Подивитись на Кристал ✨" : "Наступна книга →"}</button>`;
+          rnx.querySelector("button").addEventListener("click", (e) => {
+            e.currentTarget.disabled = true; i++;
+            if (!last) return ask();
+            facets.forEach((f) => f.classList.remove("now"));
+            const ok5 = right >= NEED;
+            if (ok5) { cry.classList.add("full"); sfx.win(); }
+            setTimeout(() => done(ok5, `Розгадано загадок: ${right} з ${items.length}. ` + (ok5 ? "Кристал Мудрості сяє всіма гранями — загадки тобі під силу!" : `Щоб кристал засяяв, потрібно ${NEED} — спробуй ще раз, книги чекають!`)), ok5 ? 900 : 0);
+          });
+        }));
+      }
+      hb.addEventListener("click", () => {
+        if (hints <= 0) return;
+        const ok = items[i][1];
+        const wrong = [...lib.querySelectorAll(".rd-shard:not(:disabled)")].filter((x) => x.textContent !== ok && !x.classList.contains("gone"));
+        if (!wrong.length) return;
+        hints--; $("#rhn", area).textContent = hints; hb.disabled = true; sfx.bell();
+        const gb = wrong[rnd(wrong.length)]; gb.classList.add("gone"); setTimeout(() => { gb.hidden = true; }, 320);
+        $("#rfb", lib).innerHTML = teacherSay("luna", "Мій медальйон світиться… Одна відповідь точно хибна — я її прибрала. Подумай ще!", "talk", "");
+      });
+      ask();
     },
   });
 
