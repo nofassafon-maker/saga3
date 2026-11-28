@@ -436,24 +436,86 @@
     },
   });
 
-  /* 5. Книга «ЗбирайЗнань» — вікторина з казок (питання генеруються з каталогу і канону) */
+  /* 5. Книга «ЗбирайЗнань» — чарівна книга: розворот (ілюстрація + запитання), розділи, перегортання сторінок,
+     замок із 7 щілинами — кожна правильна відповідь вставляє золотий ключик. Питання генеруються з каталогу і канону. */
   function knowledgeQuestions() {
     const S = D.stories.filter((s) => readable(s) && s.lesson && s.status !== "draft" && "ABC".includes(s.series));
+    const cover = (s) => { const p0 = s.pages.find((p) => p.img); return p0 ? (p0.img_s || p0.img) : ""; };
     const qs = [];
-    for (const s of pick(S, 4)) qs.push({ q: `Яка мораль казки <b>«${esc(s.title)}»</b>?`, ok: s.lesson, bad: pick(S.filter((x) => x.lesson !== s.lesson), 2).map((x) => x.lesson), sid: s.id });
+    for (const s of pick(S, 4)) qs.push({ cat: "📜 Мораль казки", q: `Яка мораль казки <b>«${esc(s.title)}»</b>?`, ok: s.lesson, bad: pick(S.filter((x) => x.lesson !== s.lesson), 2).map((x) => x.lesson), sid: s.id, img: cover(s) });
     const V = C.villains.filter((v) => v.became);
-    for (const v of pick(V, 2)) qs.push({ q: `Що сталося з «<b>${esc(v.name)}</b>» наприкінці казки?`, ok: v.became, bad: pick(V.filter((x) => x !== v), 2).map((x) => x.became), sid: v.story, img: v.img ? vImg(v.id) : "", imgOk: v.img ? vImg(v.id, true) : "" });
+    for (const v of pick(V, 2)) qs.push({ cat: "🌗 Перетворення", q: `Що сталося з «<b>${esc(v.name)}</b>» наприкінці казки?`, ok: v.became, bad: pick(V.filter((x) => x !== v), 2).map((x) => x.became), sid: v.story, img: v.img ? vImg(v.id) : "", imgOk: v.img ? vImg(v.id, true) : "" });
     const A = C.artifacts.filter((a) => a.stories.length);
-    for (const a of pick(A, 2)) { const s = story(a.stories[0]); if (s) qs.push({ q: `У якій казці з'являється <b>${esc(a.name)}</b>?`, ok: s.title, bad: pick(S.filter((x) => !a.stories.includes(x.id)), 2).map((x) => x.title), sid: s.id, img: a.img ? artImg(a.id) : "", imgCls: "tall" }); }
-    for (const h of pick(C.heroes, 2)) qs.push({ q: `Чия це сила: «${esc(h.power.split(":")[0].replace(/\(.*?\)/g, ""))}»?`, ok: h.name, bad: C.heroes.filter((x) => x !== h).map((x) => x.name), imgOk: `${IMG}heroes/${h.id}.jpg` });
+    for (const a of pick(A, 2)) { const s = story(a.stories[0]); if (s) qs.push({ cat: "💎 Артефакти", q: `У якій казці з'являється <b>${esc(a.name)}</b>?`, ok: s.title, bad: pick(S.filter((x) => !a.stories.includes(x.id)), 2).map((x) => x.title), sid: s.id, img: a.img ? artImg(a.id) : "" }); }
+    for (const h of pick(C.heroes, 2)) qs.push({ cat: "🦸 Сили героїв", q: `Чия це сила: «${esc(h.power.split(":")[0].replace(/\(.*?\)/g, ""))}»?`, ok: h.name, bad: C.heroes.filter((x) => x !== h).map((x) => x.name), img: `${IMG}heroes/${h.id}.jpg`, mystery: true });
     return shuffle(qs);
   }
+  const BOOK_YES = ["Правильно! Книга шелестить сторінками від радості.", "Так! Ще один ключик у замку.", "Чудово — ти знаєш казки СилаВолії!", "Саме так! Книга тобі довіряє."];
+  const BOOK_NO = ["Ой, книга примружилась… Подивись на правильну відповідь.", "Не зовсім. Нічого — наступна сторінка чекає!", "Майже! Запам'ятай правильну відповідь — знадобиться."];
   L({
     id: "knowledge", guide: "aria", art: "zbyrayznan", page: 1, icon: "📖", title: "Книга «ЗбирайЗнань»", teacher: "Професорка Арія", story: "B03",
     skill: "Знання казок",
-    intro: "Легендарна книга не дає відповідей — вона ставить загадки про казки СилаВолії. Відповідай правильно на 7 з 10 запитань, і книга розкриє свої сторінки!",
+    intro: "Легендарна книга «ЗбирайЗнань» не дає відповідей — вона ставить загадки про казки СилаВолії! На її обкладинці замок із сімома щілинами: кожна правильна відповідь — золотий ключик. Встав 7 ключиків із 10 — і книга розкриє свої сторінки!",
     moral: "Довіра і цікавість відкривають найцінніші книги.",
-    run(area, done) { quiz(area, done, knowledgeQuestions(), 7, "Книга розкрила тобі свої сторінки!"); },
+    run(area, done) {
+      const items = knowledgeQuestions(), NEED = 7;
+      let i = 0, right = 0;
+      area.innerHTML = `<div class="kb-top">
+          <div class="kb-lock" aria-label="Замок книги: ключиків 0 з ${NEED}">${Array.from({ length: NEED }, () => `<span class="kb-key">🔑</span>`).join("")}</div>
+          <span class="kb-page">Сторінка <b id="kp">1</b> / ${items.length}</span></div>
+        <div class="kb-book" id="book"><div class="kb-spread" id="spread"></div></div>
+        <div id="kfb" aria-live="polite"></div><div class="qnext" id="knx"></div>`;
+      const book = $("#book", area), spread = $("#spread", area), kfb = $("#kfb", area), knx = $("#knx", area), keys = [...area.querySelectorAll(".kb-key")];
+      function render() {
+        const it = items[i], opts = shuffle([it.ok, ...it.bad]);
+        $("#kp", area).textContent = i + 1;
+        spread.innerHTML = `<div class="kb-left">
+            <span class="kb-cat">${it.cat}</span>
+            <div class="kb-pic${it.mystery ? " mystery" : ""}">${it.img ? `<img src="${it.img}" alt="">` : `<span class="kb-q">❓</span>`}</div>
+            <span class="kb-num">${i + 1}</span></div>
+          <div class="kb-right">
+            <p class="question">${it.q}</p>
+            <div class="answers kb-answers">${opts.map((o) => `<button class="answer" type="button">${esc(o)}</button>`).join("")}</div>
+            <span class="kb-num r">${i + 1}</span></div>`;
+        kfb.innerHTML = ""; knx.innerHTML = "";
+        spread.querySelectorAll(".answer").forEach((b) => b.addEventListener("click", () => {
+          if (knx.childElementCount) return;
+          const ok = b.textContent === it.ok;
+          spread.querySelectorAll(".answer").forEach((x) => { x.disabled = true; if (x.textContent === it.ok) x.classList.add("right"); });
+          const pic = $(".kb-pic", spread);
+          if (it.mystery) pic.classList.remove("mystery");
+          if (ok) {
+            if (it.imgOk) { const im = $("img", pic); if (im) im.src = it.imgOk; }
+            pic.classList.add("ok");
+            if (right < NEED) { keys[right].classList.add("in"); }
+            right++; sfx.good();
+            const r = b.getBoundingClientRect();
+            if (SV.burst) SV.burst({ emojis: ["🔑", "✨", "📖"], count: 16, size: 24, x: (r.left + r.width / 2) / innerWidth, y: r.top / innerHeight });
+            kfb.innerHTML = teacherSay("aria", BOOK_YES[rnd(BOOK_YES.length)], "happy", "fb-ok");
+          } else {
+            b.classList.add("wrong"); sfx.soft(); book.classList.remove("shake"); void book.offsetWidth; book.classList.add("shake");
+            kfb.innerHTML = teacherSay("aria", BOOK_NO[rnd(BOOK_NO.length)], "talk", "fb-no");
+          }
+          $(".kb-lock", area).setAttribute("aria-label", `Замок книги: ключиків ${Math.min(right, NEED)} з ${NEED}`);
+          const st = it.sid && story(it.sid);
+          const last = i + 1 >= items.length;
+          knx.innerHTML = `${st && readable(st) ? `<a class="btn ghost" href="read.html?id=${st.id}" target="_blank">📖 «${esc(st.title)}»</a>` : ""}<button class="btn" type="button">${last ? "Відкрити книгу 🔓" : "Перегорнути сторінку →"}</button>`;
+          knx.querySelector("button").addEventListener("click", async (e) => {
+            e.currentTarget.disabled = true;
+            if (last) {
+              const ok7 = right >= NEED;
+              if (ok7) { book.classList.add("open-all"); $(".kb-lock", area).classList.add("unlocked"); sfx.win(); await wait(900); }
+              return done(ok7, `Правильних відповідей: ${right} з ${items.length}. ` + (ok7 ? "Замок клацнув — книга «ЗбирайЗнань» розкрила тобі свої сторінки!" : `Потрібно ${NEED} ключиків — спробуй ще раз, книга чекає!`));
+            }
+            // перегортання сторінки
+            book.classList.add("turning"); sfx.note(2);
+            await wait(380); i++; render(); book.classList.remove("turning"); book.classList.add("turned");
+            await wait(380); book.classList.remove("turned");
+          });
+        }));
+      }
+      render();
+    },
   });
 
   /* 6. Іспит «СловоСтріл» — лови добрі слова, оминай пікселі НаноПута */

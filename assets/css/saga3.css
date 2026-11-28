@@ -1219,3 +1219,42 @@ body.reader.focus .page-corner { background: linear-gradient(225deg, transparent
   .ds-situation { flex-direction: column; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .ds-thought, .ds-fireflies i, .ds-room.bloom-all .ds-plant { animation: none; } }
+
+/* ================= Урок «Книга ЗбирайЗнань»: чарівна книга з замком ================= */
+.kb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 900px; margin: 0 auto 10px; flex-wrap: wrap; }
+.kb-lock { display: flex; gap: 6px; padding: 6px 12px; border-radius: 999px; background: linear-gradient(180deg, #5b3f8f, #3d2a6b); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35), 0 0 0 2px #d8b46a; }
+.kb-key { width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.05rem; border-radius: 50%; background: rgba(0, 0, 0, .35); filter: grayscale(1) brightness(.5); opacity: .5; transition: all .4s; }
+.kb-key.in { filter: none; opacity: 1; background: radial-gradient(circle, #fff3c4, #f6b93b); box-shadow: 0 0 12px #ffd23f; animation: prizeIn .5s cubic-bezier(.3, 1.6, .5, 1); }
+.kb-lock.unlocked { box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35), 0 0 0 3px #ffe066, 0 0 24px #ffd23f; }
+.kb-page { font-weight: 800; color: var(--magic); }
+/* розворот книги */
+.kb-book { max-width: 900px; margin: 0 auto; perspective: 2000px; padding: 12px; border-radius: 20px;
+  background: linear-gradient(135deg, #6b3f8f, #3d2a6b 60%, #2b1f4f); box-shadow: 0 16px 36px rgba(40, 20, 80, .3), inset 0 0 0 3px #d8b46a; }
+.kb-spread { position: relative; display: grid; grid-template-columns: 1fr 1.25fr; min-height: 360px; border-radius: 12px; overflow: hidden; transform-origin: left center; transition: transform .38s ease-in, opacity .38s; }
+.kb-spread::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(100% / 2.25); width: 26px; margin-left: -13px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(90, 60, 30, 0), rgba(90, 60, 30, .28) 45%, rgba(90, 60, 30, .28) 55%, rgba(90, 60, 30, 0)); }
+.kb-book.turning .kb-spread { transform: rotateY(-28deg) translateX(-2%); opacity: .25; }
+.kb-book.turned .kb-spread { animation: kbIn .38s ease-out; }
+@keyframes kbIn { from { transform: rotateY(24deg); opacity: .3; } }
+.kb-book.shake { animation: shake .4s; }
+.kb-book.open-all .kb-spread { box-shadow: 0 0 0 4px #ffe066, 0 0 40px #ffd23f; }
+.kb-left, .kb-right { position: relative; padding: 18px; background: linear-gradient(90deg, #f6ecd6, #fffaf0 30%); }
+.kb-right { background: linear-gradient(270deg, #f6ecd6, #fffaf0 30%); display: flex; flex-direction: column; justify-content: center; }
+.kb-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.kb-cat { font: 800 .9rem var(--font-body); color: #8a5a2b; background: #fff2cf; border: 1px solid #e8cf98; padding: 4px 12px; border-radius: 999px; }
+.kb-pic { width: min(100%, 260px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; border: 3px solid #d8b46a; background: #efe3c6; box-shadow: 0 8px 18px rgba(90, 60, 30, .25); display: grid; place-items: center; transition: box-shadow .4s; }
+.kb-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .8s; }
+.kb-pic.mystery img { filter: brightness(0) drop-shadow(0 0 0 #000); opacity: .75; }
+.kb-pic.ok { box-shadow: 0 0 0 3px #ffe066, 0 0 26px #ffd23f; }
+.kb-q { font-size: 4rem; }
+.kb-num { position: absolute; bottom: 8px; left: 14px; font: 700 .85rem var(--font-deco, "Pangolin"), serif; color: #a88a5a; }
+.kb-num.r { left: auto; right: 14px; }
+.lesson .kb-right .question { background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 14px; font-size: clamp(1.25rem, 2.6vw, 1.6rem); text-align: left; font-family: var(--font-deco, "Pangolin"), var(--font-body); color: #3b2a62; }
+.kb-answers .answer { background: rgba(255, 255, 255, .75); }
+#kfb .tsay { max-width: 900px; } #knx { margin-top: 10px; }
+@media (max-width: 700px) {
+  .kb-spread { grid-template-columns: 1fr; min-height: 0; } .kb-spread::before { display: none; }
+  .kb-left { flex-direction: row; justify-content: flex-start; padding: 12px; } .kb-pic { width: 96px; flex: 0 0 96px; }
+  .kb-cat { position: absolute; top: 10px; right: 10px; } .kb-num { display: none; }
+  .kb-key { width: 24px; height: 24px; font-size: .85rem; } .kb-lock { gap: 3px; padding: 5px 8px; }
+}
