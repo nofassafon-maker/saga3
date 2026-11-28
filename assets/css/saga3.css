@@ -1428,3 +1428,64 @@ body.reader.focus .page-corner { background: linear-gradient(225deg, transparent
   .eg-legend { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .eg-hand.wobble path, .eg-gear.on, .eg-clock.running .eg-hand { animation: none; } }
+
+/* ================= Урок «Майстерня Артефактів»: Чарівна Кузня ================= */
+.wf-forge { display: grid; grid-template-columns: minmax(230px, 300px) 1fr; gap: 24px; align-items: start; }
+.wf-altar { position: sticky; top: 80px; padding: 16px 16px 14px; border-radius: 22px; text-align: center;
+  background: radial-gradient(120% 80% at 50% 0%, #3d2a6b, #1b1433 70%); box-shadow: inset 0 0 0 2px rgba(216, 180, 106, .55), 0 12px 26px rgba(30, 15, 60, .3); }
+.wf-altar::after { content: ""; display: block; height: 16px; margin: 4px 12% 0; border-radius: 50%; background: radial-gradient(closest-side, var(--glow-a, rgba(216, 180, 106, .7)), transparent); }
+.wf-emblem { margin: 0 auto 10px; max-width: 240px; transition: box-shadow .5s; box-shadow: 0 0 34px -6px var(--glow), inset 0 0 40px -10px var(--glow); }
+.wf-emblem.bump > span { animation: wfBump .5s ease-out; }
+@keyframes wfBump { 40% { transform: scale(1.25) rotate(-8deg); } }
+.wf-emblem .craft-aura[hidden] { display: none; }
+.wf-plate { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(180deg, #f6e3b4, #d8b46a); color: #3b2a12; }
+.wf-plate b { font-family: var(--font-deco, "Pangolin"), var(--font-body); font-size: 1.15rem; line-height: 1.2; }
+.wf-plate small { font-weight: 700; opacity: .8; }
+.wf-runes { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 12px; counter-reset: rune; }
+.wf-runes li { flex: 1; }
+.wf-runes button { width: 100%; display: grid; place-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font: 800 .9rem var(--font-body); color: #6b5a86; cursor: pointer; transition: transform .15s; }
+.wf-runes button span { font-size: 1.4rem; }
+.wf-runes button.now { border-color: #d8b46a; background: #fff6dc; color: #3b2a62; box-shadow: 0 0 0 3px rgba(216, 180, 106, .35); transform: translateY(-2px); }
+.wf-runes button.done { border-color: #a8d89b; background: #effae9; }
+.wf-runes button.done::after { content: "✓"; color: #3a9a4a; font-size: .8rem; }
+.wf-runes button:disabled { opacity: .45; cursor: default; }
+.wf-panel { margin-top: 10px; }
+.wf-panel.in { animation: wfIn .35s ease-out; }
+@keyframes wfIn { from { opacity: 0; transform: translateY(8px); } }
+.wf-shapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.wf-tile { display: grid; place-items: center; gap: 4px; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--line); background: linear-gradient(180deg, #fff, #f6f0ff); font: 800 .95rem var(--font-body); color: #3b2a62; cursor: pointer; transition: transform .15s; }
+.wf-tile span { font-size: 2.3rem; line-height: 1; }
+.wf-tile:hover, .wf-vial:hover, .wf-rune:hover { transform: translateY(-3px); }
+.wf-tile[aria-pressed="true"], .wf-rune[aria-pressed="true"] { border-color: #d8b46a; background: #fff6dc; box-shadow: 0 0 0 3px rgba(216, 180, 106, .35); }
+.wf-vials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.wf-vial { display: grid; place-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 16px; border: 2px solid var(--line); background: #fff; font: 800 .85rem var(--font-body); color: #3b2a62; cursor: pointer; transition: transform .15s; }
+.wf-vial[aria-pressed="true"] { border-color: var(--hc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hc) 40%, transparent), 0 0 18px -4px var(--hc); }
+.wf-flask { position: relative; width: 44px; height: 54px; border-radius: 10px 10px 22px 22px; border: 3px solid #c9bfe0; border-top-width: 8px; background: #f7f4ff; overflow: hidden; }
+.wf-flask b { position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--hc) 70%, #fff), var(--hc)); animation: wfSlosh 2.6s ease-in-out infinite; }
+.wf-flask b::before { content: ""; position: absolute; left: 8px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .7); box-shadow: 12px 10px 0 -1px rgba(255, 255, 255, .5); }
+@keyframes wfSlosh { 50% { transform: skewY(-6deg); } }
+.wf-vial.pour .wf-flask { animation: wfPour .8s ease-in-out; }
+@keyframes wfPour { 40% { transform: rotate(-35deg) translateY(-6px); } }
+.wf-powers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.wf-rune { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--line); background: #fff; cursor: pointer; color: #3b2a62; transition: transform .15s; }
+.wf-ri { grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: 1.6rem; background: radial-gradient(circle, #fff6dc, #f0e2ff); box-shadow: inset 0 0 0 2px #e2d3a6; }
+.wf-rune b { font: 800 1rem var(--font-body); }
+.wf-rune small { color: #7a6a92; font-weight: 600; line-height: 1.3; }
+.wf-name { display: flex; gap: 8px; }
+.wf-name input { flex: 1; min-width: 0; font-size: 1.15rem; }
+.wf-dice { flex: 0 0 52px; border-radius: 14px; border: 2px solid #d8b46a; background: #fff6dc; font-size: 1.6rem; cursor: pointer; }
+.wf-dice.roll { animation: wfRoll .5s ease-out; }
+@keyframes wfRoll { to { transform: rotate(360deg); } }
+.wf-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.wf-nav .btn:only-child, .wf-nav #back[hidden] + #next { margin-left: auto; }
+@media (max-width: 760px) {
+  .wf-forge { grid-template-columns: 1fr; gap: 12px; }
+  .wf-altar { position: static; display: grid; grid-template-columns: 116px 1fr; gap: 12px; align-items: center; padding: 12px; text-align: left; }
+  .wf-altar::after { display: none; }
+  .wf-emblem { width: 116px; margin: 0; } .wf-emblem > span { font-size: 3rem; }
+  .wf-shapes { grid-template-columns: repeat(4, 1fr); gap: 6px; } .wf-tile { padding: 8px 2px; font-size: .78rem; } .wf-tile span { font-size: 1.8rem; }
+  .wf-vials { grid-template-columns: repeat(3, 1fr); gap: 6px; } .wf-vial { padding: 8px 4px; font-size: .72rem; gap: 4px; } .wf-flask { width: 34px; height: 42px; border-top-width: 6px; }
+  .wf-powers { grid-template-columns: 1fr; }
+  .wf-runes { gap: 4px; } .wf-runes button { font-size: .78rem; padding: 6px 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .wf-flask b { animation: none; } }

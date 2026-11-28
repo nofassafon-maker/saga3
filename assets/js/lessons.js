@@ -900,51 +900,123 @@
     },
   });
 
-  /* 10. Майстерня Артефактів — створи власний чарівний предмет (стиль «Royal Fantasy Magic», SV.crafts) */
+  /* 10. Майстерня Артефактів — Чарівна Кузня Олівця «ФарбоСвіт»: 4 кроки-руни (форма → фарба → сила → ім'я),
+     живий вівтар із заготовкою, флакони фарби, руни сили з аурою, чарівний кубик імен; наприкінці Олівець малює
+     ілюстрацію з галереї просто на вівтарі (SV.crafts), і витвір потрапляє в «Мої скарби». */
+  const WF_POWER_WORD = { courage: "Сміливості", calm: "Спокою", friendship: "Дружби", insight: "Розгадок", joy: "Радості", warmth: "Тепла" };
+  const WF_POWER_ICO = { courage: "🔥", calm: "🫧", friendship: "💞", insight: "🔮", joy: "🌟", warmth: "🌸" };
+  const WF_SAY = [
+    "Ласкаво прошу до Кузні! Почнімо з форми — яку заготовку покладемо на вівтар?",
+    "Чудова заготовка! Тепер обери чарівну фарбу — Олівець «ФарбоСвіт» змішає з неї сяйво.",
+    "Яку силу подаруємо артефакту? Пам'ятай: Олівець втілює почуття, а не бажання.",
+    "Останній штрих — ім'я! Вигадай своє або кинь чарівний кубик 🎲.",
+  ];
   L({
     id: "workshop", guide: "fin", art: "farbosvit", page: 1, icon: "🎨", title: "Майстерня Артефактів", teacher: "Фін і Олівець «ФарбоСвіт»", story: "B06",
     skill: "Творчість",
-    intro: "Олівець «ФарбоСвіт» втілює не бажання, а почуття. Обери форму, колір сяйва і чарівну силу, дай артефакту ім'я — а потім Олівець намалює йому справжню чарівну ілюстрацію! Він житиме в «Моїх скарбах».",
+    intro: "Ласкаво прошу до Чарівної Кузні! Олівець «ФарбоСвіт» втілює не бажання, а почуття. Пройди чотири руни: обери заготовку, фарбу сяйва і чарівну силу, дай артефакту ім'я — і Олівець намалює його просто на вівтарі. Витвір житиме в «Моїх скарбах».",
     moral: "Творчість — це відповідальність за те, як твої мрії вплинуть на інших.",
     run(area, done) {
       const K = SV.crafts;
-      let f = 0, h = 1, p = 0, touched = false;
-      area.innerHTML = `<div class="workshop ws-royal">
-        <div class="ws-stage"><div id="pv"></div><p class="hint" style="text-align:center">Так виглядатиме твоя картка</p></div>
-        <div class="ws-controls">
-          <p class="ws-label">1. Форма</p><div class="ws-row" id="wf">${K.SHAPES.map((x, k) => `<button type="button" class="ws-opt" data-k="${k}" aria-label="${x.n}" title="${x.n}">${x.icon}</button>`).join("")}</div>
-          <p class="ws-label">2. Колір сяйва</p><div class="ws-row" id="wh">${K.HUES.map((x, k) => `<button type="button" class="ws-opt ws-color" data-k="${k}" style="--hc:${x.hex}" aria-label="${x.label}" title="${x.label}"></button>`).join("")}</div>
-          <p class="ws-label">3. Чарівна сила</p><div class="ws-row" id="wp">${K.POWERS.map((x, k) => `<button type="button" class="ws-opt ws-text" data-k="${k}">${x.label}</button>`).join("")}</div>
-          <label class="ws-label" for="wn">4. Ім'я артефакту</label><input id="wn" maxlength="40" autocomplete="off">
-          <p style="margin-top:14px"><button class="btn gold" id="ws" type="button">✨ Створити артефакт</button></p>
-        </div></div>`;
-      const nm = $("#wn", area);
-      function draw() {
-        area.querySelectorAll("#wf .ws-opt").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.k === f)));
-        area.querySelectorAll("#wh .ws-opt").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.k === h)));
-        area.querySelectorAll("#wp .ws-opt").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.k === p)));
-        if (!touched) nm.value = K.autoName(K.SHAPES[f], K.HUES[h]);
-        $("#pv", area).innerHTML = K.card(K.make(f, h, p, nm.value), -1);
+      let f = -1, h = -1, pw = -1, step = 0, named = false, dice = 0;
+      const STEPS = [["🔷", "Форма"], ["🧪", "Фарба"], ["✨", "Сила"], ["✒️", "Ім'я"]];
+      area.innerHTML = `<div class="wf-forge">
+          <div class="wf-altar" id="altar">
+            <div class="craft-emblem wf-emblem" id="emb" aria-hidden="true"><span id="eico">❔</span><span class="craft-aura" id="aura"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="wf-plate"><b id="ename">Новий артефакт</b><small id="epow">чекає на силу…</small></div>
+          </div>
+          <div class="wf-work">
+            <ol class="wf-runes" id="runes">${STEPS.map(([ic, n], k) => `<li><button type="button" data-s="${k}"><span>${ic}</span>${n}</button></li>`).join("")}</ol>
+            <div id="wsay"></div>
+            <div class="wf-panel" id="panel"></div>
+            <p class="wf-nav"><button class="btn ghost" id="back" type="button">← Назад</button><button class="btn" id="next" type="button">Далі →</button></p>
+          </div>
+        </div>`;
+      const emb = $("#emb", area), eico = $("#eico", area), aura = $("#aura", area), ename = $("#ename", area), epow = $("#epow", area);
+      const panel = $("#panel", area), next = $("#next", area), back = $("#back", area);
+      const chosen = () => [f, h, pw][step] >= 0 || step === 3;
+      const nameNow = () => (named ? $("#wn", area)?.value : "") || (f >= 0 && h >= 0 ? K.autoName(K.SHAPES[f], K.HUES[h]) : f >= 0 ? K.SHAPES[f].n : "Новий артефакт");
+      function altar() {
+        eico.textContent = f >= 0 ? K.SHAPES[f].icon : "❔";
+        emb.style.setProperty("--glow", h >= 0 ? K.HUES[h].hex : "#d8b46a");
+        aura.dataset.p = pw >= 0 ? K.POWERS[pw].k : "";
+        aura.hidden = pw < 0;
+        ename.textContent = nameNow();
+        epow.textContent = pw >= 0 ? K.POWERS[pw].label : "чекає на силу…";
       }
-      const bind = (sel, set) => area.querySelectorAll(sel + " .ws-opt").forEach((b) => b.addEventListener("click", () => { set(+b.dataset.k); sfx.note(+b.dataset.k); draw(); }));
-      bind("#wf", (k) => (f = k)); bind("#wh", (k) => (h = k)); bind("#wp", (k) => (p = k));
-      nm.addEventListener("input", () => { touched = true; draw(); });
-      $("#ws", area).addEventListener("click", () => {
-        const item = K.make(f, h, p, nm.value);
+      const bump = () => { emb.classList.remove("bump"); void emb.offsetWidth; emb.classList.add("bump"); };
+      function render() {
+        area.querySelectorAll("#runes button").forEach((b) => {
+          const k = +b.dataset.s;
+          b.classList.toggle("now", k === step); b.classList.toggle("done", [f, h, pw][k] >= 0 && k !== step);
+          b.disabled = k > 0 && [f, h, pw].slice(0, k).some((x) => x < 0);
+        });
+        $("#wsay", area).innerHTML = teacherSay("fin", WF_SAY[step], "talk", "");
+        if (step === 0) panel.innerHTML = `<div class="wf-shapes">${K.SHAPES.map((x, k) => `<button type="button" class="wf-tile" data-k="${k}" aria-pressed="${k === f}"><span>${x.icon}</span>${x.n}</button>`).join("")}</div>`;
+        if (step === 1) panel.innerHTML = `<div class="wf-vials">${K.HUES.map((x, k) => `<button type="button" class="wf-vial" data-k="${k}" style="--hc:${x.hex}" aria-pressed="${k === h}"><i class="wf-flask"><b></b></i><span>${x.label}</span></button>`).join("")}</div>`;
+        if (step === 2) panel.innerHTML = `<div class="wf-powers">${K.POWERS.map((x, k) => `<button type="button" class="wf-rune" data-k="${k}" aria-pressed="${k === pw}"><span class="wf-ri">${WF_POWER_ICO[x.k]}</span><b>${x.label}</b><small>${esc(x.desc.split(/[.—]/)[0])}</small></button>`).join("")}</div>`;
+        if (step === 3) {
+          panel.innerHTML = `<label class="ws-label" for="wn">Ім'я артефакту</label>
+            <div class="wf-name"><input id="wn" maxlength="40" autocomplete="off" value="${esc(nameNow())}"><button type="button" class="wf-dice" id="dice" title="Чарівний кубик імен" aria-label="Кинути чарівний кубик імен">🎲</button></div>
+            <p class="hint">Це ім'я з'явиться на картці у «Моїх скарбах».</p>`;
+          const wn = $("#wn", area);
+          wn.addEventListener("input", () => { named = true; altar(); });
+          $("#dice", area).addEventListener("click", (e) => {
+            const S = K.SHAPES[f], A = K.autoName(S, K.HUES[h]), W = WF_POWER_WORD[K.POWERS[pw].k];
+            const opts = [`${A} ${W}`, `${S.n} ${W}`, `${S.n} з Країни Мрій`, `${A} Фарбосвіту`, `${S.n}-Світлячок`, A];
+            wn.value = opts[dice++ % opts.length]; named = true; altar(); bump(); sfx.note(dice);
+            e.currentTarget.classList.remove("roll"); void e.currentTarget.offsetWidth; e.currentTarget.classList.add("roll");
+          });
+        }
+        panel.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+          const k = +b.dataset.k;
+          if (step === 0) f = k; else if (step === 1) h = k; else pw = k;
+          panel.querySelectorAll("[data-k]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          if (step === 1) { b.classList.remove("pour"); void b.offsetWidth; b.classList.add("pour"); }
+          sfx.note(k); altar(); bump(); sync();
+          area.querySelectorAll("#runes button").forEach((r) => { const s2 = +r.dataset.s; r.disabled = s2 > 0 && [f, h, pw].slice(0, s2).some((x) => x < 0); });
+        }));
+        panel.classList.remove("in"); void panel.offsetWidth; panel.classList.add("in");
+        sync();
+      }
+      function sync() {
+        back.hidden = step === 0;
+        next.disabled = !chosen();
+        next.className = step === 3 ? "btn gold" : "btn";
+        next.textContent = step === 3 ? "🖍️ Намалювати артефакт" : "Далі →";
+      }
+      area.querySelectorAll("#runes button").forEach((b) => b.addEventListener("click", () => { step = +b.dataset.s; render(); }));
+      back.addEventListener("click", () => { if (step > 0) { step--; render(); } });
+      next.addEventListener("click", async () => {
+        if (step < 3) { step++; return render(); }
+        // Олівець малює просто на вівтарі
+        next.disabled = true; back.hidden = true;
+        area.querySelectorAll("#runes button, #panel button, #panel input").forEach((x) => (x.disabled = true));
+        const item = { ...K.make(f, h, pw, $("#wn", area).value), painted: true };
+        $("#wsay", area).innerHTML = teacherSay("fin", "Тсс… Олівець «ФарбоСвіт» уже малює!", "talk", "");
+        emb.classList.add("painting"); sfx.bell();
+        const src = K.gallery(item);
+        const ready = new Promise((ok) => { const im = new Image(); im.onload = () => ok(true); im.onerror = () => ok(false); im.src = src; });
+        const [has] = await Promise.all([ready, wait(2600)]);
+        if (has) { emb.insertAdjacentHTML("beforeend", `<img class="craft-img reveal" src="${src}" alt="">`); emb.append(aura); }
+        else item.painted = false;
+        emb.classList.remove("painting"); sfx.win();
+        const r = emb.getBoundingClientRect();
+        if (SV.burst) SV.burst({ emojis: [WF_POWER_ICO[item.powerKey], item.icon, "✨"], count: 34, x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight });
         const all = K.list().concat([item]).slice(-12);
-        K.save(all); sfx.win();
+        K.save(all);
         const idx = all.length - 1;
-        // створено: показуємо картку й пропонуємо намалювати ілюстрацію
-        area.innerHTML = `<div class="ws-done">
-          ${teacherSay("fin", `«${esc(item.name)}» створено! ${esc(item.power)}. Тепер Олівець «ФарбоСвіт» може намалювати йому справжню ілюстрацію — натисни на картку!`, "happy", "big")}
+        await wait(900);
+        area.innerHTML = `<div class="ws-done wf-done">
+          ${teacherSay("fin", `Готово! «${esc(item.name)}» уже чекає у твоїх скарбах. ${esc(item.power)}. Торкнись картки, щоб роздивитися ближче.`, "happy", "big")}
           <div class="ws-made" id="made">${K.card(item, idx)}</div>
-          <p class="qnext"><button class="btn gold" id="paint" type="button">🪄 Намалювати ілюстрацію</button><button class="btn" id="fin" type="button">Завершити урок ⭐</button></p></div>`;
-        const refresh = () => { const a = K.list(); $("#made", area).innerHTML = K.card(a[idx], idx); K.bind($("#made", area), refresh); };
+          <p class="qnext"><button class="btn ghost" id="again" type="button">🔨 Створити ще один</button><button class="btn gold" id="fin" type="button">Завершити урок ⭐</button></p></div>`;
+        const refresh = () => { const a2 = K.list(); $("#made", area).innerHTML = K.card(a2[idx], idx); K.bind($("#made", area), refresh); };
         K.bind($("#made", area), refresh);
-        $("#paint", area).addEventListener("click", () => K.open(idx, refresh));
+        $("#again", area).addEventListener("click", () => this.run(area, done));
         $("#fin", area).addEventListener("click", () => done(true, `«${item.name}» живе у твоїх скарбах. ${item.desc}`));
       });
-      draw();
+      altar(); render();
     },
   });
 
