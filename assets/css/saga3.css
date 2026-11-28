@@ -1258,3 +1258,53 @@ body.reader.focus .page-corner { background: linear-gradient(225deg, transparent
   .kb-cat { position: absolute; top: 10px; right: 10px; } .kb-num { display: none; }
   .kb-key { width: 24px; height: 24px; font-size: .85rem; } .kb-lock { gap: 3px; padding: 5px 8px; }
 }
+
+/* ================= Урок «Іспит «СловоСтріл»»: Зала випробувань ================= */
+.ex-hud { flex-wrap: wrap; } .ex-combo { color: #e8692e; font-weight: 900; min-width: 54px; }
+.ex-hall { --xf: 0; position: relative; height: min(64vh, 560px); border-radius: 22px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, #ffe066 calc(var(--xf) * 60%), transparent) 0%, transparent 55%),
+    linear-gradient(180deg, #1d1638 0%, #352863 55%, #4a3a7e 100%); box-shadow: inset 0 0 0 3px rgba(216, 180, 106, .5); }
+.ex-hall.boss { background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, #ffe066 calc(var(--xf) * 60%), transparent) 0%, transparent 55%), linear-gradient(180deg, #17132a 0%, #2b2347 55%, #3b3060 100%); }
+/* вітражі */
+.ex-windows { position: absolute; left: 0; right: 0; top: 0; height: 62%; display: flex; justify-content: space-around; padding: 0 6%; pointer-events: none; }
+.ex-windows i { width: 16%; height: 100%; border-radius: 999px 999px 6px 6px; border: 3px solid rgba(216, 180, 106, .45); border-top: 0;
+  background: linear-gradient(180deg, rgba(167, 139, 210, .35), rgba(127, 183, 232, .25) 40%, rgba(243, 169, 185, .2) 70%, transparent); opacity: calc(.5 + var(--xf) * .5); }
+/* суддя */
+.ex-judge { position: absolute; left: 10px; top: 10px; z-index: 5; display: flex; align-items: center; gap: 8px; max-width: 58%; }
+.ex-judge img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; object-position: 50% 28%; background: #fbf5e8; border: 3px solid var(--gold); flex: 0 0 62px; }
+.ex-judge span { background: #fffaf0; color: var(--ink); font-weight: 800; font-size: .88rem; line-height: 1.3; padding: 6px 10px; border-radius: 14px 14px 14px 4px; box-shadow: 0 4px 10px rgba(0, 0, 0, .25); }
+/* НаноПут прилітає на фінальний ривок */
+.ex-nanoput { position: absolute; right: 12px; top: 12px; z-index: 4; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #8d93a4;
+  transform: translateY(-140%); transition: transform .8s cubic-bezier(.3, 1.4, .5, 1); box-shadow: 0 0 20px rgba(140, 140, 160, .6); }
+.ex-hall.boss .ex-nanoput { transform: none; animation: exHover 2s ease-in-out infinite; }
+@keyframes exHover { 50% { transform: translate(-30px, 8px) rotate(-6deg); } }
+.ex-nanoput.shatter { animation: exShatter 1s forwards; }
+@keyframes exShatter { to { transform: scale(1.6) rotate(20deg); opacity: 0; filter: blur(6px) grayscale(1); } }
+/* Магічний Кристал з рівнем світла всередині */
+.ex-crystal { position: absolute; left: 50%; bottom: 46px; z-index: 3; width: 92px; aspect-ratio: 692 / 840; transform: translateX(-50%); border-radius: 12px; overflow: hidden;
+  filter: saturate(calc(.4 + var(--xf) * .8)) drop-shadow(0 0 calc(6px + var(--xf) * 28px) rgba(255, 224, 102, .95)); transition: filter .5s; }
+.ex-crystal img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; mix-blend-mode: screen; }
+.ex-fill { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; height: calc(var(--xf) * 100%); background: linear-gradient(0deg, #ffd23f, #fff6c8); transition: height .5s; }
+.ex-crystal.pulse { animation: exPulse .4s; } @keyframes exPulse { 50% { transform: translateX(-50%) scale(1.12); } }
+.ex-crystal.hit { animation: exHit .4s; } @keyframes exHit { 30% { transform: translateX(-55%); filter: grayscale(1) brightness(.6); } 60% { transform: translateX(-45%); } }
+.ex-cracks i { position: absolute; z-index: 2; left: var(--x); top: var(--y); width: 34px; height: 3px; background: rgba(255, 255, 255, .9); transform: rotate(var(--r)); box-shadow: 0 0 4px #fff; }
+.ex-cracks i::after { content: ""; position: absolute; left: 12px; top: 0; width: 16px; height: 3px; background: inherit; transform: rotate(40deg); transform-origin: left; }
+.ex-pedestal { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 140px; height: 38px; border-radius: 50% 50% 8px 8px; background: linear-gradient(180deg, #8a7fb0, #4a3f6e); box-shadow: 0 6px 14px rgba(0, 0, 0, .4); }
+.ex-hall.won .ex-crystal { animation: exWin 1.2s ease-out; } @keyframes exWin { 40% { transform: translateX(-50%) scale(1.3); filter: drop-shadow(0 0 60px #ffe066) brightness(1.4); } }
+/* падаючі сувої-слова і пікселі */
+.ex-word { position: absolute; top: -60px; z-index: 2; border: 0; padding: 0; background: none; cursor: pointer; animation: exFall linear forwards; }
+.ex-word span { display: block; white-space: nowrap; font: 800 clamp(1rem, 3.2vw, 1.2rem) var(--font-deco, "Pangolin"), var(--font-body); color: #5a3d00; padding: 9px 18px;
+  background: linear-gradient(180deg, #fff6c8, #ffd54f); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .6); position: relative; }
+.ex-word span::before, .ex-word span::after { content: ""; position: absolute; top: 3px; bottom: 3px; width: 10px; background: #e8b84a; border-radius: 50%; }
+.ex-word span::before { left: -6px; } .ex-word span::after { right: -6px; }
+.ex-word.magic span { color: #fff; background: linear-gradient(90deg, #ff6b9d, #feca57, #48dbfb, #a29bfe); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); box-shadow: 0 0 18px #ffe066, 0 4px 12px rgba(0, 0, 0, .35); }
+.ex-word.magic span::before, .ex-word.magic span::after { background: #fff; }
+.ex-word.pixel { animation-name: exFallZig; }
+.ex-word.pixel span { font-size: 1.7rem; padding: 4px 8px; background: #6e7385; border-radius: 4px; box-shadow: 0 0 12px rgba(120, 120, 140, .7); image-rendering: pixelated; }
+.ex-word.pixel span::before, .ex-word.pixel span::after { display: none; }
+@keyframes exFall { to { transform: translateY(calc(min(64vh, 560px) + 80px)); } }
+@keyframes exFallZig { 25% { transform: translate(var(--zz), calc((min(64vh, 560px) + 80px) * .25)); } 50% { transform: translate(0, calc((min(64vh, 560px) + 80px) * .5)); } 75% { transform: translate(var(--zz), calc((min(64vh, 560px) + 80px) * .75)); } to { transform: translate(0, calc(min(64vh, 560px) + 80px)); } }
+.ex-word.fly { animation: none; transition: all .45s ease-in; left: calc(50% - 40px) !important; top: 72% !important; opacity: 0; transform: scale(.3); }
+.ex-word.poof { animation: none; opacity: 0; transform: scale(1.6); transition: all .3s; }
+@media (max-width: 560px) { .ex-judge img { width: 48px; height: 48px; flex-basis: 48px; } .ex-judge span { font-size: .78rem; } .ex-crystal { width: 74px; } .ex-nanoput { width: 58px; height: 58px; } }
+@media (prefers-reduced-motion: reduce) { .ex-hall.boss .ex-nanoput { animation: none; } }

@@ -518,47 +518,93 @@
     },
   });
 
-  /* 6. Іспит «СловоСтріл» — лови добрі слова, оминай пікселі НаноПута */
+  /* 6. Іспит «СловоСтріл» — Зала випробувань: добрі слова (золоті сувої) наповнюють Магічний Кристал;
+     рідкісне веселкове чарівне слово +3, серії множать очки; пікселі НаноПута падають зиґзагом і дають тріщину −1;
+     з 2/3 кристала прилітає НаноПут і пікселів більшає. Сова-суддя реагує. */
   L({
     id: "exam", guide: "owl", art: "crystal", page: 1, icon: "💎", title: "Іспит «СловоСтріл»", teacher: "Сова-Всезнайка", story: "B04",
     skill: "Добрі слова",
-    intro: "Наповни Магічний Кристал добрими словами! Торкайся слів, що падають згори. Але обережно: сірі пікселі 👾 — це підступи НаноПута, їх не чіпай.",
+    intro: "Ласкаво прошу до Зали випробувань! З-під склепіння падають слова — торкайся добрих, і вони наповнять Магічний Кристал світлом. Веселкове чарівне слово дає 3 очки, а кілька влучань поспіль — бонус. Сірі пікселі НаноПута не чіпай: вони дають кристалу тріщини! Наповни кристал до краю.",
     moral: "Найсильніша магія — любов, довіра та єдність.",
     run(area, done) {
-      const GOAL = 12, TIME = 45;
-      const WORDS = ["Дякую", "Пробач", "Люблю", "Радість", "Дружба", "Разом", "Мрія", "Надія", "Сміх", "Допоможу", "Обійми", "Ти зможеш", "Доброта", "Будь ласка"];
-      area.innerHTML = `<div class="hud"><span>💎 <b id="sc">0</b> / ${GOAL}</span><div class="timer"><i id="tm"></i></div></div>
-        <div class="sky words" id="sky"><div class="crystal crystal-img" id="cr"><img src="${artImg("crystal")}" alt="Магічний Кристал"></div></div>`;
-      const sky = $("#sky", area), sc = $("#sc", area), tm = $("#tm", area), cr = $("#cr", area);
-      let score = 0, over = false, clock = null, every = 1100;
+      const GOAL = 15, TIME = 50;
+      const WORDS = ["Дякую", "Пробач", "Люблю", "Радість", "Дружба", "Разом", "Мрія", "Надія", "Сміх", "Допоможу", "Обійми", "Ти зможеш", "Доброта", "Будь ласка", "Я поруч", "Молодець"];
+      const MAGIC = ["Ти — мій друг", "Я вірю в тебе", "Разом ми — сила", "Ти робиш світ кращим", "Дякую, що ти є"];
+      area.innerHTML = `<div class="hud ex-hud"><span>💎 <b id="sc">0</b> / ${GOAL}</span><span class="ex-combo" id="cb"></span><div class="timer"><i id="tm"></i></div></div>
+        <div class="ex-hall" id="sky" style="--xf:0">
+          <div class="ex-windows" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ex-judge"><img id="judge" src="${TEACH.owl.talk}" alt="Сова-Всезнайка"><span id="jsay">Почнімо іспит!</span></div>
+          <img class="ex-nanoput" id="np" src="${IMG}villains/nanoput-before-s.jpg" alt="НаноПут">
+          <div class="ex-crystal" id="cr"><div class="ex-fill"></div><img src="${artImg("crystal")}" alt="Магічний Кристал"><div class="ex-cracks" id="cracks"></div></div>
+          <div class="ex-pedestal"></div>
+        </div>`;
+      const sky = $("#sky", area), sc = $("#sc", area), tm = $("#tm", area), cr = $("#cr", area), cb = $("#cb", area), judge = $("#judge", area), jsay = $("#jsay", area), np = $("#np", area), cracks = $("#cracks", area);
+      let score = 0, over = false, clock = null, every = 1050, combo = 0, crackN = 0, sayT = 0, boss = false;
+      const say = (t, happy) => { jsay.textContent = t; judge.src = happy ? TEACH.owl.happy : TEACH.owl.talk; clearTimeout(sayT); sayT = setTimeout(() => { judge.src = TEACH.owl.talk; }, 1800); };
+      const pop = (x, y, text, cls = "") => {
+        const r = sky.getBoundingClientRect(), f = document.createElement("span");
+        f.className = "joy-pop " + cls; f.textContent = text; f.style.left = (x - r.left) + "px"; f.style.top = (y - r.top) + "px";
+        sky.append(f); setTimeout(() => f.remove(), 900);
+      };
+      const setScore = (d) => {
+        score = Math.max(0, score + d); sc.textContent = Math.min(score, GOAL);
+        sky.style.setProperty("--xf", Math.min(1, score / GOAL));
+        if (!boss && score >= GOAL * 2 / 3) { boss = true; sky.classList.add("boss"); every = Math.min(every, 700); say("Обережно! Прилетів сам НаноПут — останній ривок!"); }
+        if (score >= GOAL) finish(true);
+      };
       function spawn() {
         if (over) return;
         if (document.hidden) { setTimeout(spawn, 500); return; }
-        const bad = Math.random() < 0.3;
+        const roll = Math.random(), bad = roll < (boss ? 0.42 : 0.3), magic = !bad && roll > 0.9;
         const w = document.createElement("button");
-        w.type = "button"; w.className = "word" + (bad ? " pixel" : "");
-        w.textContent = bad ? "👾" : WORDS[rnd(WORDS.length)];
-        w.style.left = 4 + rnd(76) + "%";
-        w.style.animationDuration = Math.max(3200, 6000 - score * 180) + "ms";
-        w.addEventListener("pointerdown", () => {
+        w.type = "button"; w.className = "ex-word" + (bad ? " pixel" : magic ? " magic" : "");
+        w.innerHTML = bad ? "<span>👾</span>" : `<span>${esc(magic ? MAGIC[rnd(MAGIC.length)] : WORDS[rnd(WORDS.length)])}</span>`;
+        w.setAttribute("aria-label", bad ? "Піксель НаноПута — не чіпай" : magic ? "Чарівне слово" : "Добре слово");
+        w.style.left = (bad && boss ? 30 + rnd(40) : magic ? 3 + rnd(38) : 3 + rnd(62)) + "%";   // довгі чарівні фрази не виходять за край
+        const dur = Math.max(3000, (magic ? 5200 : 6200) - score * 160);
+        w.style.animationDuration = dur + "ms";
+        if (bad) w.style.setProperty("--zz", (rnd(2) ? 1 : -1) * (30 + rnd(50)) + "px");
+        setTimeout(() => w.remove(), dur + 300);
+        w.addEventListener("pointerdown", (e) => {
           if (over || w.dataset.hit) return;
           w.dataset.hit = 1;
-          if (bad) { sfx.soft(); score = Math.max(0, score - 1); cr.classList.add("dim"); setTimeout(() => cr.classList.remove("dim"), 500); w.classList.add("poof"); }
-          else { sfx.good(); score++; w.classList.add("fly"); cr.style.setProperty("--f", score / GOAL); cr.classList.add("pulse"); setTimeout(() => cr.classList.remove("pulse"), 300); }
-          sc.textContent = score;
+          if (bad) {
+            sfx.soft(); combo = 0; cb.textContent = ""; crackN++;
+            cracks.insertAdjacentHTML("beforeend", `<i style="--r:${rnd(360)}deg;--x:${20 + rnd(60)}%;--y:${20 + rnd(50)}%"></i>`);
+            cr.classList.remove("hit"); void cr.offsetWidth; cr.classList.add("hit");
+            pop(e.clientX, e.clientY, "−1", "bad"); w.classList.add("poof");
+            say(["Ой! Піксель лишив тріщину…", "Не чіпай сірих пікселів!", "Кристалу боляче — обережно!"][crackN % 3]);
+            setScore(-1);
+          } else {
+            combo++;
+            let pts = magic ? 3 : 1;
+            if (combo > 0 && combo % 4 === 0) { pts += 1; pop(e.clientX, e.clientY - 34, `Серія ×${combo}! +1`, "combo"); }
+            sfx.good(); if (magic) sfx.win();
+            cb.textContent = combo >= 2 ? `🔥 ×${combo}` : "";
+            w.classList.add("fly"); pop(e.clientX, e.clientY, "+" + pts, magic ? "gold" : "");
+            cr.classList.remove("pulse"); void cr.offsetWidth; cr.classList.add("pulse");
+            if (magic) say("Чарівне слово! Кристал засяяв веселкою!", true);
+            else if (combo === 4 || combo === 8) say(`Серія ×${combo} — бездоганно!`, true);
+            setScore(pts);
+          }
           setTimeout(() => w.remove(), 450);
-          if (score >= GOAL) { over = true; clock && clock.stop(); sfx.win(); done(true, "«Ні! Занадто багато доброти!» — НаноПут розсипався на нешкідливі пікселі."); }
         });
-        w.addEventListener("animationend", () => w.remove());
+        w.addEventListener("animationend", (e) => { if (e.target === w) w.remove(); });
         sky.append(w);
-        every = Math.max(550, every - 20);
+        every = Math.max(boss ? 480 : 560, every - 18);
         setTimeout(spawn, every);
       }
-      spawn();
-      clock = gameClock(TIME, (left) => { tm.style.width = left * 100 + "%"; }, () => {
+      function finish(ok) {
         if (over) return;
-        over = true; done(false, `Кристал наповнено на ${score} з ${GOAL}. Ще трішки добрих слів!`);
-      });
+        over = true; clock && clock.stop();
+        if (ok) {
+          sky.classList.add("won"); np.classList.add("shatter"); sfx.win(); say("Кристал сяє! Іспит складено!", true);
+          sky.querySelectorAll(".ex-word.pixel").forEach((x) => x.classList.add("poof"));
+        }
+        setTimeout(() => done(ok, ok ? "«Ні! Занадто багато доброти!» — НаноПут розсипався на нешкідливі пікселі, а Магічний Кристал сяє на всю Залу!" : `Кристал наповнено на ${score} з ${GOAL}. Ще трішки добрих слів — і все вийде!`), ok ? 1500 : 0);
+      }
+      spawn();
+      clock = gameClock(TIME, (left) => { tm.style.width = left * 100 + "%"; }, () => finish(false));
     },
   });
 
