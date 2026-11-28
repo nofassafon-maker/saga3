@@ -79,85 +79,192 @@
   const LESSONS = [];
   const L = (o) => LESSONS.push(o);
 
-  /* 1. Заклинання Радості — розфарбуй сірі хмаринки дзвіночком Краша */
+  /* 1. Заклинання Радості — розфарбуй сірі хмаринки Дзвіночком Радості Краша.
+     Сумна хмаринка +1, золота +3, грозова (НаноПут) −2; серія з 5 влучань — бонус;
+     Краш заряджається і може розфарбувати всі хмаринки разом. Небо, сонце і школа оживають. */
   L({
     id: "joy", guide: "owl", art: "", page: 1, icon: "☀️", title: "Заклинання Радості", teacher: "Сова-Всезнайка та Краш", story: "B00",
     skill: "Уважність і швидкість",
-    intro: "Над школою пливуть сірі сумні хмаринки. Торкайся їх — і Дзвіночок Радості Краша перетворить сум на веселку! Розфарбуй 15 хмаринок, поки сяє сонце.",
+    intro: "Над школою пливуть сірі сумні хмаринки — і школа втрачає кольори! Торкайся хмаринок: Дзвіночок Радості Краша перетворить сум на веселку. Золоті хмаринки дають 3 очки, а грозові хмари НаноПута — не чіпай! Набери 20 очок, і над школою засяє веселка.",
     moral: "Навіть найменша радість перемагає найбільший смуток.",
     run(area, done) {
-      const GOAL = 15, TIME = 40;
-      area.innerHTML = `<div class="hud"><span>🌈 <b id="sc">0</b> / ${GOAL}</span><div class="timer"><i id="tm"></i></div></div><div class="sky" id="sky"></div>`;
-      const sky = $("#sky", area), sc = $("#sc", area), tm = $("#tm", area);
-      let score = 0, over = false, clock = null, spawnEvery = 1000;
-      const JOY = ["🌈", "⭐", "🌸", "🦋", "🌻", "✨"];
+      const GOAL = 20, TIME = 45, CHARGE = 6;
+      const JOY = ["🌈", "⭐", "🌸", "🦋", "🌻", "✨", "🎈", "💛"];
+      area.innerHTML = `<div class="hud joy-hud"><span>🌈 <b id="sc">0</b> / ${GOAL}</span><span class="joy-combo" id="cb"></span><div class="timer"><i id="tm"></i></div></div>
+        <div class="joy-sky" id="sky" style="--jp:0">
+          <div class="joy-sun" aria-hidden="true">☀️</div>
+          <div class="joy-rainbow" aria-hidden="true"></div>
+          <img class="joy-school" src="${IMG}school-s.jpg" alt="">
+          <button class="joy-crash" id="cr" type="button" disabled aria-label="Дзвіночок Радості Краша (ще заряджається)" style="--c:0">
+            <img src="${IMG}heroes/crash.jpg" alt=""><span class="jc-ico">🔔</span><small id="crt">заряджаю…</small></button>
+        </div>`;
+      const sky = $("#sky", area), sc = $("#sc", area), tm = $("#tm", area), cb = $("#cb", area), cr = $("#cr", area), crt = $("#crt", area);
+      let score = 0, over = false, clock = null, every = 950, combo = 0, lastHit = 0, charge = 0;
+      const setScore = (d) => {
+        score = Math.max(0, score + d); sc.textContent = Math.min(score, GOAL);
+        sky.style.setProperty("--jp", Math.min(1, score / GOAL));
+        if (score >= GOAL) finish(true);
+      };
+      const pop = (x, y, text, cls = "") => {
+        const r = sky.getBoundingClientRect(), f = document.createElement("span");
+        f.className = "joy-pop " + cls; f.textContent = text; f.style.left = (x - r.left) + "px"; f.style.top = (y - r.top) + "px";
+        sky.append(f); setTimeout(() => f.remove(), 900);
+      };
+      const ring = (x, y, big) => {
+        const r = sky.getBoundingClientRect(), w = document.createElement("span");
+        w.className = "joy-ring" + (big ? " big" : ""); w.style.left = (x - r.left) + "px"; w.style.top = (y - r.top) + "px";
+        sky.append(w); setTimeout(() => w.remove(), big ? 1000 : 600);
+      };
+      const addCharge = () => {
+        if (charge >= CHARGE) return;
+        charge++; cr.style.setProperty("--c", charge / CHARGE);
+        if (charge >= CHARGE) { cr.disabled = false; cr.classList.add("ready"); crt.textContent = "Дзвінь!"; cr.setAttribute("aria-label", "Дзвіночок Радості Краша готовий — натисни!"); }
+      };
+      // розфарбувати хмаринку (рахує очки; bySpell — від дзвіночка Краша, без серії)
+      function brighten(c, x, y, bySpell) {
+        if (c.dataset.done || over) return;
+        c.dataset.done = 1;
+        const kind = c.dataset.kind;
+        if (kind === "storm") {                          // грозову хмару дзвіночок просто розвіює, а дотик карає
+          c.classList.add("gone"); setTimeout(() => c.remove(), 400);
+          if (!bySpell) { sfx.soft(); combo = 0; cb.textContent = ""; pop(x, y, "−2", "bad"); sky.classList.add("thunder"); setTimeout(() => sky.classList.remove("thunder"), 450); setScore(-2); }
+          return;
+        }
+        const gold = kind === "gold";
+        c.classList.add("happy"); c.innerHTML = `<span>${gold ? "🌈" : JOY[rnd(JOY.length)]}</span>`;
+        setTimeout(() => c.remove(), 650);
+        let pts = gold ? 3 : 1;
+        if (!bySpell) {
+          sfx.bell(); ring(x, y);
+          const now = performance.now(); combo = now - lastHit < 1100 ? combo + 1 : 1; lastHit = now;
+          if (combo >= 2) cb.textContent = `🔥 ×${combo}`;
+          if (combo > 0 && combo % 5 === 0) { pts += 2; pop(x, y - 34, "Серія! +2", "combo"); sfx.win(); }
+          addCharge();
+        }
+        pop(x, y, "+" + pts, gold ? "gold" : "");
+        setScore(pts);
+      }
       function spawn() {
         if (over) return;
-        if (document.hidden) { setTimeout(spawn, 500); return; }   // у фоні нові хмаринки не з'являються
+        if (document.hidden) { setTimeout(spawn, 500); return; }
+        const roll = Math.random(), kind = roll < 0.13 ? "gold" : roll < 0.29 ? "storm" : "sad";
         const c = document.createElement("button");
-        c.className = "cloud"; c.type = "button"; c.setAttribute("aria-label", "Сіра хмаринка");
-        c.innerHTML = "<span>😟</span>";
-        c.style.left = 3 + rnd(72) + "%";
-        const dur = 5200 - Math.min(2600, score * 160);
+        c.type = "button"; c.className = "cloud joy-cloud " + kind; c.dataset.kind = kind;
+        c.setAttribute("aria-label", kind === "storm" ? "Грозова хмара НаноПута — не чіпай!" : kind === "gold" ? "Золота хмаринка" : "Сіра хмаринка");
+        c.innerHTML = kind === "storm" ? `<img src="${IMG}villains/nanoput-before-s.jpg" alt=""><span>⚡</span>` : `<span>${kind === "gold" ? "🌟" : "😟"}</span>`;
+        c.style.left = 3 + rnd(70) + "%";
+        const dur = Math.max(2600, (kind === "gold" ? 3800 : 5600) - score * 120);
         c.style.animationDuration = dur + "ms";
-        setTimeout(() => c.remove(), dur + 300);      // запасне прибирання, якщо animationend не прийде
-        c.addEventListener("pointerdown", () => {
-          if (c.classList.contains("happy") || over) return;
-          c.classList.add("happy"); c.innerHTML = `<span>${JOY[rnd(JOY.length)]}</span>`; sfx.bell();
-          score++; sc.textContent = score;
-          setTimeout(() => c.remove(), 600);
-          if (score >= GOAL) finish(true);
-        });
-        c.addEventListener("animationend", () => c.remove());
+        setTimeout(() => c.remove(), dur + 300);
+        c.addEventListener("pointerdown", (e) => brighten(c, e.clientX, e.clientY, false));
+        c.addEventListener("animationend", (e) => { if (e.target === c) c.remove(); });
         sky.append(c);
-        spawnEvery = Math.max(450, spawnEvery - 25);
-        setTimeout(spawn, spawnEvery);
+        every = Math.max(430, every - 18);
+        setTimeout(spawn, every);
       }
+      cr.addEventListener("click", () => {
+        if (charge < CHARGE || over) return;
+        charge = 0; cr.disabled = true; cr.classList.remove("ready"); cr.style.setProperty("--c", 0); crt.textContent = "заряджаю…";
+        const r = cr.getBoundingClientRect(); ring(r.left + r.width / 2, r.top + r.height / 2, true);
+        sfx.bell(); setTimeout(sfx.bell, 160); setTimeout(sfx.win, 320);
+        sky.querySelectorAll(".joy-cloud").forEach((c) => { const b = c.getBoundingClientRect(); brighten(c, b.left + b.width / 2, b.top + b.height / 2, true); });
+      });
       function finish(ok) {
         if (over) return;
         over = true; clock && clock.stop();
-        done(ok, ok ? `Усі ${GOAL} хмаринок сяють веселкою!` : `Розфарбовано ${score} з ${GOAL}. Спробуй ще — у тебе вийде!`);
+        if (ok) { sky.classList.add("won"); sfx.win(); }
+        setTimeout(() => done(ok, ok ? `Над школою засяяла веселка — ${GOAL} хмаринок радості!` : `Набрано ${score} з ${GOAL} очок. Спробуй ще — і клич Краша на допомогу!`), ok ? 1300 : 0);
       }
       spawn();
       clock = gameClock(TIME, (left) => { tm.style.width = left * 100 + "%"; }, () => finish(false));
     },
   });
 
-  /* 2. Зілля Зоряного Сяйва — запам'ятай порядок інгредієнтів */
+  /* 2. Зілля Зоряного Сяйва — лабораторія Професорки Арії: запам'ятай порядок інгредієнтів.
+     Флакони світяться і співають, краплі падають у казанок, рідина змінює колір; з 3-го кроку — 6 інгредієнтів;
+     медальйон Луни повторює підказку (3 рази за урок). */
+  const POTION_ING = [
+    ["⭐", "Зоряний пил", "#ffd23f"], ["🌙", "Місячна роса", "#7fb7e8"], ["🌸", "Пелюстка мрії", "#f3a9b9"],
+    ["🍯", "Сонячний мед", "#f6a33b"], ["🍀", "Лист сміливості", "#77c9b1"], ["🔮", "Краплина мудрості", "#a78bd2"],
+  ];
+  const POTION_SAY = ["Чудово! Зілля вже мерехтить.", "Так! Казанок співає від радості.", "Блискуче — оце майстерність!", "Ще трішки — і зорі засяють!", "Неймовірно! Зілля майже готове."];
   L({
     id: "potion", guide: "aria", art: "", page: 2, icon: "🧪", title: "Зілля Зоряного Сяйва", teacher: "Професорка Арія та Луна", story: "B05",
     skill: "Пам'ять",
-    intro: "Медальйон Луни показує, у якому порядку кидати інгредієнти в казанок. Подивись, запам'ятай і повтори! Зілля буде готове після п'яти вдалих спроб.",
+    intro: "Ласкаво просимо до моєї лабораторії! Флакони засвітяться у певному порядку — запам'ятай його і повтори, кидаючи інгредієнти в казанок. З кожним кроком рецепт довшає, а з третього кроку на полиці з'являться нові інгредієнти. Медальйон Луни тричі підкаже, якщо забудеш.",
     moral: "Знання народжуються у сміливості, доброті та дружбі.",
     run(area, done) {
-      const ING = [["⭐", "Зоряний пил"], ["🌙", "Місячна роса"], ["🌸", "Пелюстка мрії"], ["🍯", "Сонячний мед"]];
-      area.innerHTML = `<div class="hud"><span>Крок <b id="rd">1</b> / 5</span><span id="msg">Дивись уважно…</span></div>
-        <div class="potion"><div class="cauldron" id="cd">🫕</div>
-        <div class="ings">${ING.map(([e, n], i) => `<button class="ing" data-i="${i}" type="button" aria-label="${n}"><span>${e}</span><small>${n}</small></button>`).join("")}</div></div>`;
-      const btns = [...area.querySelectorAll(".ing")], msg = $("#msg", area), rd = $("#rd", area), cd = $("#cd", area);
-      let round = 1, seq = [], pos = 0, input = false;
-      const flash = async (i) => { btns[i].classList.add("lit"); sfx.note(i); await wait(450); btns[i].classList.remove("lit"); await wait(180); };
-      async function show() {
-        input = false; msg.textContent = "Дивись уважно…"; btns.forEach((b) => (b.disabled = true));
-        await wait(600);
-        for (const i of seq) await flash(i);
-        input = true; pos = 0; msg.textContent = "Твоя черга!"; btns.forEach((b) => (b.disabled = false));
+      const ROUNDS = 5;
+      let hints = 3;
+      area.innerHTML = `<div class="hud"><span>Крок <b id="rd">1</b> / ${ROUNDS}</span>
+          <div class="pt-meter" title="Зоряне сяйво"><i id="pm"></i></div>
+          <button class="pt-hint" id="hint" type="button" title="Медальйон Луни: показати рецепт ще раз">🔮 <b id="hn">${hints}</b></button></div>
+        <div class="pt-lab">
+          <div class="pt-aria"><img src="${TEACH.aria.talk}" alt="Професорка Арія"><p class="pt-say" id="msg" aria-live="polite">Дивись уважно…</p></div>
+          <div class="pt-cauldron" id="cd" style="--liq:#6c5c9a"><div class="pt-steam"><i></i><i></i><i></i></div><div class="pt-liquid"><i></i><i></i><i></i></div><div class="pt-pot"></div><div class="pt-fire">🔥</div></div>
+          <div class="pt-shelf" id="shelf"></div>
+        </div>`;
+      const shelf = $("#shelf", area), msg = $("#msg", area), rd = $("#rd", area), cd = $("#cd", area), pm = $("#pm", area), hintB = $("#hint", area), hn = $("#hn", area), aria = $(".pt-aria img", area);
+      let round = 1, seq = [], pos = 0, input = false, count = 4;
+      const say = (t, happy) => { msg.textContent = t; aria.src = happy ? TEACH.aria.happy : TEACH.aria.talk; };
+      function drawShelf() {
+        shelf.innerHTML = POTION_ING.slice(0, count).map(([e, n, c], i) => `<button class="pt-vial" data-i="${i}" type="button" aria-label="${n}" style="--v:${c}" disabled>
+          <span class="pt-glass"><span class="pt-in"></span><span class="pt-e">${e}</span></span><small>${n}</small></button>`).join("");
+        shelf.querySelectorAll(".pt-vial").forEach((b) => b.addEventListener("click", () => pick(+b.dataset.i)));
       }
-      function next() { seq.push(rnd(4)); rd.textContent = round; show(); }
-      btns.forEach((b) => b.addEventListener("click", async () => {
+      const vials = () => [...shelf.querySelectorAll(".pt-vial")];
+      // крапля летить з флакона в казанок, рідина набуває його кольору
+      function drop(i) {
+        const v = vials()[i]; if (!v) return;
+        const a = v.getBoundingClientRect(), c = cd.getBoundingClientRect(), lab = $(".pt-lab", area).getBoundingClientRect(), d = document.createElement("span");
+        d.className = "pt-drop"; d.style.setProperty("--v", POTION_ING[i][2]);
+        d.style.left = (a.left + a.width / 2 - lab.left) + "px"; d.style.top = (a.top - lab.top) + "px";
+        d.style.setProperty("--dx", (c.left + c.width / 2 - a.left - a.width / 2) + "px"); d.style.setProperty("--dy", (c.top + c.height * 0.35 - a.top) + "px");
+        $(".pt-lab", area).append(d); setTimeout(() => d.remove(), 650);
+        setTimeout(() => { cd.style.setProperty("--liq", POTION_ING[i][2]); cd.classList.remove("splash"); void cd.offsetWidth; cd.classList.add("splash"); }, 450);
+      }
+      const flash = async (i) => { const v = vials()[i]; v.classList.add("lit"); sfx.note(i); await wait(520); v.classList.remove("lit"); await wait(200); };
+      async function show(text) {
+        input = false; vials().forEach((b) => (b.disabled = true)); hintB.disabled = true;
+        say(text || "Дивись уважно… 👀");
+        await wait(700);
+        for (const i of seq) await flash(i);
+        input = true; pos = 0; say("Тепер твоя черга — кидай інгредієнти в казанок!"); vials().forEach((b) => (b.disabled = false)); hintB.disabled = hints <= 0;
+      }
+      async function next() {
+        if (round === 3 && count < 6) { count = 6; drawShelf(); say("Ого! На полиці з'явилися нові інгредієнти: Лист сміливості і Краплина мудрості! 🍀🔮"); await wait(1500); }
+        seq.push(rnd(count)); rd.textContent = round; show();
+      }
+      async function pick(i) {
         if (!input) return;
-        const i = +b.dataset.i;
-        b.classList.add("lit"); setTimeout(() => b.classList.remove("lit"), 200);
-        if (i !== seq[pos]) { sfx.soft(); input = false; msg.textContent = "Ой! Луна покаже ще раз 🌙"; area.querySelector(".potion").classList.add("shake"); await wait(500); area.querySelector(".potion").classList.remove("shake"); return show(); }
-        sfx.note(i); pos++;
+        const v = vials()[i];
+        v.classList.add("lit"); setTimeout(() => v.classList.remove("lit"), 220);
+        if (i !== seq[pos]) {
+          input = false; sfx.soft(); cd.classList.add("puff"); say("Пуф! Не той інгредієнт… Подивимось рецепт ще раз 🌫️");
+          await wait(900); cd.classList.remove("puff"); cd.style.setProperty("--liq", "#6c5c9a");
+          return show("Дивись уважно ще раз… 👀");
+        }
+        sfx.note(i); drop(i); pos++;
         if (pos === seq.length) {
-          input = false; cd.classList.add("bubble"); sfx.good(); msg.textContent = "Чудово!";
-          await wait(700); cd.classList.remove("bubble");
-          if (round === 5) return done(true, "Зілля Зоряного Сяйва готове — воно сяє, як ціле небо!");
+          input = false; vials().forEach((b) => (b.disabled = true));
+          pm.style.width = (round / ROUNDS) * 100 + "%";
+          await wait(650); cd.classList.add("bubble"); sfx.good(); say(POTION_SAY[(round - 1) % POTION_SAY.length], true);
+          await wait(900); cd.classList.remove("bubble");
+          if (round === ROUNDS) {
+            cd.classList.add("ready"); cd.style.setProperty("--liq", "#ffe066"); sfx.win(); say("Зілля Зоряного Сяйва готове! ✨", true);
+            await wait(1400);
+            return done(true, "Зілля Зоряного Сяйва готове — воно сяє, як ціле небо!");
+          }
           round++; next();
         }
-      }));
-      seq = [rnd(4)]; next();
+      }
+      hintB.addEventListener("click", () => {
+        if (!input || hints <= 0) return;
+        hints--; hn.textContent = hints; sfx.bell();
+        show("Медальйон Луни світиться… 🔮 Ось рецепт!");
+      });
+      drawShelf();
+      seq = []; next();
     },
   });
 
@@ -291,32 +398,91 @@
     },
   });
 
-  /* 7. Щоденник Радості — три хороші речі сьогоднішнього дня */
+  /* 7. Щоденник Радості — щоденник Краша: три промінчики радості, настрій дня, наліпки-підказки, Банка радості */
+  const JR_TAGS = [
+    ["food", "😋", "Смачне", ["смачний сніданок", "бабусині млинці", "соковите яблуко"]],
+    ["people", "🤗", "Люди", ["мама мене обійняла", "друг поділився іграшкою", "мені всміхнулися в школі"]],
+    ["nature", "🌿", "Природа", ["сонце світило у вікно", "на небі була веселка", "пахли квіти"]],
+    ["art", "🎨", "Творчість", ["мій малюнок вийшов гарним", "ми співали пісню", "склалася вежа з кубиків"]],
+    ["win", "⭐", "Вдалося", ["вдалося розв'язати задачку", "прочитано нову казку", "вийшло зав'язати шнурки"]],
+    ["pets", "🐾", "Тваринки", ["котик муркотів поруч", "песик радо махав хвостом", "бачили білочку"]],
+  ];
+  const JR_MOODS = [["😢", "сумно"], ["😕", "так собі"], ["🙂", "добре"], ["😄", "радісно"], ["🤩", "чудово"]];
+  const JR_MARBLE = ["#ff6b9d", "#ffd23f", "#48dbfb", "#1dd1a1", "#a29bfe", "#ff9f43"];
   L({
     id: "journal", guide: "crash", art: "", page: 1, icon: "📔", title: "Щоденник Радості", teacher: "Краш", story: "A03",
     skill: "Вдячність",
-    intro: "Краш знає секрет: радість росте, коли її помічаєш. Згадай три хороші речі, що сталися сьогодні, — навіть найменші. Записи бачиш лише ти: вони зберігаються тільки в цьому браузері.",
+    intro: "Краш знає секрет: радість росте, коли її помічаєш! Згадай три хороші речі, що сталися сьогодні, — навіть найменші. Кожна радість запалить промінчик сонця і покладе кульку в Банку радості. Записи бачиш лише ти: вони зберігаються тільки в цьому браузері.",
     moral: "Щастям не можна володіти, ним можна лише ділитися.",
     run(area, done) {
       const list = store.get("journal", []);
-      const HINTS = ["Наприклад: смачний сніданок", "Наприклад: хтось усміхнувся мені", "Наприклад: я допоміг(-ла) другові"];
-      area.innerHTML = `<form class="journal" id="jf">
-        <p class="question">Що хорошого сталося сьогодні? ☀️</p>
-        ${[0, 1, 2].map((k) => `<label class="jline"><span>${["🌈", "⭐", "🌸"][k]}</span><input name="g${k}" maxlength="80" required minlength="2" placeholder="${HINTS[k]}" autocomplete="off"></label>`).join("")}
-        <p style="text-align:center"><button class="btn" type="submit">🔔 Записати в щоденник</button></p>
-        ${list.length ? `<details class="jpast"><summary>Мої попередні записи (${list.length})</summary>${list.slice().reverse().map((e) => `<p><b>${esc(e.d)}</b> — ${e.g.map(esc).join(" · ")}</p>`).join("")}</details>` : ""}
-      </form>`;
+      const pastBalls = list.reduce((n, e) => n + (e.g ? e.g.length : 0), 0);
+      const today = new Date().toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" });
+      let mood = -1;
+      const tags = [null, null, null];
+      area.innerHTML = `<form class="jr-book" id="jf" novalidate>
+        <div class="jr-left">
+          <div class="jr-sun" id="sun" style="--rays:0"><span class="jr-ray r1"></span><span class="jr-ray r2"></span><span class="jr-ray r3"></span><span class="jr-core">☀️</span></div>
+          <p class="jr-sun-t" id="sunt">Запали три промінчики радості!</p>
+          <p class="jr-label">Як ти почуваєшся сьогодні?</p>
+          <div class="jr-moods" role="radiogroup" aria-label="Настрій дня">${JR_MOODS.map(([e, t], k) => `<button type="button" class="jr-mood" data-k="${k}" role="radio" aria-checked="false" aria-label="${t}" title="${t}">${e}</button>`).join("")}</div>
+          <div class="jr-jar" aria-label="Банка радості: ${pastBalls} кульок">
+            <div class="jr-jar-glass" id="jar">${Array.from({ length: Math.min(pastBalls, 60) }, (_, k) => `<i style="--c:${JR_MARBLE[k % JR_MARBLE.length]}"></i>`).join("")}</div>
+            <small>Банка радості · <b id="jarN">${pastBalls}</b></small>
+          </div>
+        </div>
+        <div class="jr-right">
+          <p class="jr-date">📅 ${esc(today)}</p>
+          <p class="question">Що хорошого сталося сьогодні?</p>
+          ${[0, 1, 2].map((k) => `<div class="jr-line" data-k="${k}">
+            <span class="jr-ico" id="ji${k}">${["🌈", "⭐", "🌸"][k]}</span>
+            <input name="g${k}" id="g${k}" maxlength="80" placeholder="Обери наліпку або напиши своє…" autocomplete="off" aria-label="Радість ${k + 1}">
+            <div class="jr-tags">${JR_TAGS.map(([id, e, t]) => `<button type="button" class="jr-tag" data-k="${k}" data-t="${id}" title="${t}" aria-label="${t}">${e}</button>`).join("")}</div>
+          </div>`).join("")}
+          <p class="jr-actions"><button class="btn gold" type="submit" id="jsave" disabled>🔔 Записати в щоденник</button></p>
+        </div>
+      </form>
+      ${list.length ? `<details class="jr-past"><summary>📖 Мої сторінки щоденника (${list.length})</summary><div class="jr-pages">${list.slice().reverse().map((e) => `<article class="jr-page">
+          <header><b>${esc(e.d)}</b>${e.mood != null && JR_MOODS[e.mood] ? `<span title="${JR_MOODS[e.mood][1]}">${JR_MOODS[e.mood][0]}</span>` : ""}</header>
+          <ul>${e.g.map((g, k) => { const t = e.tags && JR_TAGS.find((x) => x[0] === e.tags[k]); return `<li><span>${t ? t[1] : ["🌈", "⭐", "🌸"][k] || "✨"}</span>${esc(g)}</li>`; }).join("")}</ul></article>`).join("")}</div></details>` : ""}`;
+      const inputs = [0, 1, 2].map((k) => $("#g" + k, area));
+      const sun = $("#sun", area), sunt = $("#sunt", area), save = $("#jsave", area), jar = $("#jar", area), jarN = $("#jarN", area);
+      let lit = 0;
+      function refresh() {
+        const n = inputs.filter((i) => i.value.trim().length > 1).length;
+        if (n > lit) { sfx.note(n + 1); const m = document.createElement("i"); m.style.setProperty("--c", JR_MARBLE[(pastBalls + n) % JR_MARBLE.length]); m.className = "new"; jar.append(m); }
+        else if (n < lit) { const m = jar.querySelector("i.new:last-of-type"); if (m) m.remove(); }
+        lit = n;
+        sun.style.setProperty("--rays", n); sun.dataset.rays = n; sun.classList.toggle("full", n === 3);
+        jarN.textContent = pastBalls + n;
+        sunt.textContent = n === 3 ? "Сонечко сяє! Тепер запиши радість у щоденник 🔔" : `Промінчиків: ${n} з 3`;
+        inputs.forEach((i) => i.closest(".jr-line").classList.toggle("done", i.value.trim().length > 1));
+        save.disabled = n < 3;
+      }
+      inputs.forEach((i) => i.addEventListener("input", refresh));
+      area.querySelectorAll(".jr-tag").forEach((b) => b.addEventListener("click", () => {
+        const k = +b.dataset.k, t = JR_TAGS.find((x) => x[0] === b.dataset.t), inp = inputs[k];
+        tags[k] = t[0]; $("#ji" + k, area).textContent = t[1];
+        area.querySelectorAll(`.jr-tag[data-k="${k}"]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        if (!inp.value.trim() || t[3].includes(inp.value.trim()) || JR_TAGS.some((x) => x[3].includes(inp.value.trim()))) inp.value = t[3][rnd(t[3].length)];
+        sfx.good(); inp.focus(); inp.select(); refresh();
+      }));
+      area.querySelectorAll(".jr-mood").forEach((b) => b.addEventListener("click", () => {
+        mood = +b.dataset.k; sfx.note(mood);
+        area.querySelectorAll(".jr-mood").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+      }));
       $("#jf", area).addEventListener("submit", (e) => {
         e.preventDefault();
-        const f = new FormData(e.target);
-        const g = [0, 1, 2].map((k) => String(f.get("g" + k)).trim()).filter((x) => x.length > 1);
+        const g = inputs.map((i) => i.value.trim()).filter((x) => x.length > 1);
         if (g.length < 3) return;
         const d = new Date().toLocaleDateString("uk-UA", { day: "numeric", month: "long" });
-        const next = list.concat([{ d, g }]).slice(-30);
+        const next = list.concat([{ d, g, mood: mood >= 0 ? mood : null, tags }]).slice(-30);
         store.set("journal", next);
         sfx.bell();
-        done(true, `Три промінчики радості записано! У щоденнику вже ${next.length} ${next.length === 1 ? "сторінка" : next.length < 5 ? "сторінки" : "сторінок"}.`);
+        const n = next.length;
+        done(true, `Три промінчики радості записано! У щоденнику вже ${n} ${n === 1 ? "сторінка" : n < 5 ? "сторінки" : "сторінок"}, а в Банці радості — ${pastBalls + 3} кульок.`);
       });
+      refresh();
     },
   });
 
@@ -528,6 +694,11 @@
     const n = LESSONS.filter((l) => st[l.id]).length;
     const all = n === LESSONS.length;
     const name = store.get("pupil", "");
+    const gradDate = () => {
+      let d = store.get("gradDate", "");
+      if (!d) { d = new Date().toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" }); store.set("gradDate", d); }
+      return d;
+    };
     const lessonCard = (l) => { const b = lessonBanner(l), t = TEACH[l.guide]; return `<a class="card lesson-card${st[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}">
         ${b ? `<div class="lc-pic"><img src="${b}" alt="" loading="lazy"><span class="lc-ico">${l.icon}</span>${t ? `<img class="lc-teacher${t.still ? " still" : ""}" src="${t.talk}" alt="" loading="lazy">` : ""}</div>` : ""}
         <div class="body">${b ? "" : `<div class="lesson-icon">${l.icon}</div>`}<h3>${esc(l.title)}</h3><p>${esc(l.skill)} · ${esc(l.teacher)}</p>
@@ -543,14 +714,16 @@
             <span class="zone-count">${k === ls.length ? "✓ " : ""}${k} / ${ls.length} ⭐</span></header>
           <div class="grid lessons-grid">${ls.map(lessonCard).join("")}</div></section>`; }).join("")}</div>
       <div id="diploma" class="diploma-wrap">${all ? `
-        <div class="diploma card"><div class="body">
-          <img class="diploma-founder no-print" src="${TEACH.founder.happy}" alt="Засновник школи"><div class="lesson-icon">🎓</div><h2>Диплом</h2>
-          <p>Школа чарівництва «ШляхдоМрій» засвідчує, що</p>
-          <input id="pupil" class="pupil" type="text" maxlength="40" placeholder="Твоє ім'я" value="${esc(name)}" aria-label="Ім'я учня">
-          <p>пройшов(-ла) всі ${LESSONS.length} уроків у шести залах школи і довів(-ла), що наймогутніша магія — це радість, дружба та доброта.</p>
-          <p class="sign">🦉 Сова-Всезнайка · 🐉 Фін · 🐶 Краш · 🐩 Луна</p>
-          <button class="btn ghost no-print" id="print" type="button">🖨 Надрукувати</button>
-        </div></div>` : `<p class="hint">🎓 Диплом відкриється, коли збереш усі ${LESSONS.length} зірок. Лишилося: ${LESSONS.length - n}.</p>`}</div>`;
+        <div class="diploma-intro no-print">
+          <img class="diploma-founder" src="${TEACH.founder.happy}" alt="Засновник школи">
+          <p class="lead">Вітаю! Усі ${LESSONS.length} уроків пройдено — Засновник школи вручає тобі диплом випускника. Впиши своє ім'я в золоту рамку і надрукуй!</p>
+        </div>
+        <div class="diploma-sheet">
+          <img class="diploma-bg" src="assets/img/school/diploma.jpg" alt="Диплом випускника школи «Шлях до Мрій»: присвоєно почесне звання «Майстер власної долі»">
+          <input id="pupil" class="diploma-name" type="text" maxlength="32" placeholder="Твоє ім'я" value="${esc(name)}" aria-label="Ім'я випускника" autocomplete="off">
+          <span class="diploma-date">${esc(gradDate())}</span>
+        </div>
+        <p class="diploma-actions no-print"><button class="btn gold" id="print" type="button">🖨 Надрукувати диплом</button></p>` : `<p class="hint">🎓 Диплом відкриється, коли збереш усі ${LESSONS.length} зірок. Лишилося: ${LESSONS.length - n}.</p>`}</div>`;
     const inp = $("#pupil", el);
     if (inp) inp.addEventListener("input", () => store.set("pupil", inp.value));
     const pr = $("#print", el);

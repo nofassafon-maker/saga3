@@ -909,3 +909,206 @@ body.reader.focus .page-corner { background: linear-gradient(225deg, transparent
 @media (min-width: 1100px) and (min-height: 560px) {
   #book .page.has-img.has-text .txt, #book .page.text-only .txt { font-size: calc(var(--fs, 1.2rem) * 1.22); line-height: 1.7; }
 }
+
+/* ================= Диплом випускника — бланк diploma.jpg з ім'ям і датою ================= */
+.diploma-intro { display: flex; gap: 16px; align-items: center; max-width: 640px; margin: 0 auto 16px; }
+.diploma-intro .diploma-founder { flex: 0 0 110px; width: 110px; height: 110px; margin: 0; }
+.diploma-intro .lead { margin: 0; }
+.diploma-sheet { position: relative; width: min(640px, 100%); margin: 0 auto; container-type: inline-size; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 18px 44px rgba(40, 20, 80, .28); animation: prizeIn .7s cubic-bezier(.3, 1.4, .5, 1); }
+.diploma-bg { display: block; width: 100%; height: auto; }
+/* золота рамка для імені на бланку: 23–77 % по ширині, ~40.5–45 % по висоті */
+.diploma-name { position: absolute; left: 24%; width: 52%; top: 40.4%; height: 4.8%; border: 0; padding: 0; background: transparent; outline: none;
+  text-align: center; font: 700 5.4cqw/1 var(--font-deco, "Pangolin"), cursive; color: #5a3a0c; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.diploma-name::placeholder { color: rgba(90, 58, 12, .45); font-weight: 400; }
+.diploma-name:focus { background: rgba(255, 224, 102, .18); border-radius: 6px; }
+/* рядок «Дата випуску: ______» */
+.diploma-date { position: absolute; left: 49.8%; width: 13.6%; top: 89.9%; text-align: center; font: 700 2.4cqw/1.2 var(--font-deco, "Pangolin"), cursive; color: #5a3a0c; white-space: nowrap; }
+.diploma-actions { text-align: center; margin-top: 16px; }
+@media (max-width: 520px) { .diploma-intro { flex-direction: column; text-align: center; } }
+@media print {
+  body.print-diploma .tnav, body.print-diploma .tabbar, body.print-diploma .burst-cv { display: none !important; }
+  body.print-diploma .diploma-sheet { width: 100%; max-width: 18.5cm; box-shadow: none; border-radius: 0; animation: none; }
+  body.print-diploma .diploma-name::placeholder { color: transparent; }
+  @page { size: A4 portrait; margin: 1cm; }
+}
+
+/* ================= Урок «Заклинання Радості»: небо, що оживає ================= */
+.joy-hud { flex-wrap: wrap; }
+.joy-combo { color: #e8692e; font-weight: 900; min-width: 54px; }
+.joy-sky { --jp: 0; position: relative; height: min(64vh, 540px); border-radius: 22px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #7fc3f0 calc(var(--jp) * 100%), #8d95a3) 0%,
+    color-mix(in srgb, #cfeafc calc(var(--jp) * 100%), #b9bec7) 60%,
+    color-mix(in srgb, #fff3c9 calc(var(--jp) * 100%), #cfd2d8) 100%);
+  transition: background .6s; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .5); }
+.joy-sky.thunder { animation: thunder .45s; }
+@keyframes thunder { 30% { filter: brightness(.6) saturate(.4); } 60% { filter: brightness(1.3); } }
+/* сонце піднімається і розгорається з очками */
+.joy-sun { position: absolute; right: 7%; top: calc(46% - var(--jp) * 38%); font-size: calc(2.4rem + var(--jp) * 2rem); z-index: 1;
+  filter: grayscale(calc(1 - var(--jp))) drop-shadow(0 0 calc(var(--jp) * 26px) #ffd23f); opacity: calc(.45 + var(--jp) * .55); transition: top .6s, font-size .6s, filter .6s, opacity .6s; }
+/* школа внизу — з сірої стає кольоровою */
+.joy-school { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 38%; object-fit: cover; object-position: 50% 62%; z-index: 0;
+  filter: grayscale(calc(1 - var(--jp))) brightness(calc(.75 + var(--jp) * .25)); transition: filter .6s;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%); mask-image: linear-gradient(180deg, transparent 0%, #000 34%); }
+/* веселка над школою наприкінці */
+.joy-rainbow { position: absolute; left: 50%; bottom: 8%; width: 130%; aspect-ratio: 2; transform: translateX(-50%) scale(.2); opacity: 0; z-index: 1; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: radial-gradient(circle at 50% 100%, transparent 54%, #a29bfe 54% 57%, #48dbfb 57% 60%, #1dd1a1 60% 63%, #feca57 63% 66%, #ff9f43 66% 69%, #ff6b6b 69% 72%, transparent 72%);
+  transition: transform 1.1s cubic-bezier(.3, 1.4, .5, 1), opacity .8s; }
+.joy-sky.won .joy-rainbow { transform: translateX(-50%) scale(1); opacity: .9; }
+/* хмаринки */
+.joy-cloud { z-index: 2; }
+.joy-cloud.gold { background: linear-gradient(#ffe48a, #f6b93b); box-shadow: 0 0 22px rgba(255, 210, 63, .9), inset 0 -6px 0 rgba(0, 0, 0, .08); width: 84px; height: 50px; }
+.joy-cloud.storm { background: #4b4f63; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .25), 0 0 14px rgba(40, 30, 70, .5); }
+.joy-cloud.storm img { position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #a4b0be; }
+.joy-cloud.storm span { position: absolute; z-index: 1; bottom: -18px; font-size: 1.3rem; animation: zap 1s steps(2) infinite; }
+@keyframes zap { 50% { opacity: 0; } }
+.joy-cloud.gone { animation: none; opacity: 0; transform: scale(1.4); transition: all .35s; }
+/* дзвін у точці дотику, спливаючі очки */
+.joy-ring { position: absolute; z-index: 4; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 4px solid #ffd23f; pointer-events: none; animation: joyRing .6s ease-out forwards; }
+.joy-ring.big { border-color: #fff; border-width: 6px; animation: joyRingBig 1s ease-out forwards; }
+@keyframes joyRing { to { transform: scale(4); opacity: 0; } }
+@keyframes joyRingBig { to { transform: scale(40); opacity: 0; } }
+.joy-pop { position: absolute; z-index: 5; transform: translate(-50%, -50%); font: 900 1.5rem var(--font-body); color: #fff; text-shadow: 0 2px 6px rgba(103, 70, 161, .8); pointer-events: none; animation: joyPop .9s ease-out forwards; }
+.joy-pop.gold { color: #ffe066; font-size: 2rem; } .joy-pop.bad { color: #ff8a8a; } .joy-pop.combo { color: #ffe066; font-size: 1.3rem; }
+@keyframes joyPop { to { transform: translate(-50%, -160%) scale(1.2); opacity: 0; } }
+/* Краш-помічник: заряджається і розфарбовує всі хмаринки */
+.joy-crash { position: absolute; left: 12px; bottom: 12px; z-index: 6; --c: 0; width: 84px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 2px; }
+.joy-crash img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; background: #fff; padding: 4px;
+  background: conic-gradient(#ffd23f calc(var(--c) * 360deg), rgba(255, 255, 255, .55) 0); box-shadow: 0 4px 12px rgba(40, 20, 80, .3); }
+.joy-crash .jc-ico { position: absolute; top: 46px; right: 8px; font-size: 1.4rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+.joy-crash small { font: 800 .72rem var(--font-body); color: #fff; background: rgba(28, 18, 51, .6); padding: 2px 8px; border-radius: 999px; }
+.joy-crash:disabled { cursor: default; } .joy-crash:disabled img { filter: saturate(.6); }
+.joy-crash.ready img { animation: crashReady 1s ease-in-out infinite; } .joy-crash.ready small { background: var(--magic); }
+@keyframes crashReady { 50% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(255, 210, 63, .45), 0 0 26px #ffd23f; } }
+@media (max-width: 560px) { .joy-crash { width: 70px; } .joy-crash img { width: 58px; height: 58px; } .joy-crash .jc-ico { top: 36px; right: 4px; } }
+@media (prefers-reduced-motion: reduce) { .joy-crash.ready img, .joy-cloud.storm span { animation: none; } }
+
+/* ================= Урок «Щоденник Радості»: щоденник Краша ================= */
+.jr-book { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; max-width: 900px; margin: 0 auto; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 14px 34px rgba(40, 20, 80, .18), 0 0 0 6px #c99a5b, 0 0 0 9px #8a5a2b; background: #fffaf0; position: relative; }
+.jr-book::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(220px, 33%, 300px); width: 22px; margin-left: -11px; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(120, 80, 40, 0), rgba(120, 80, 40, .22) 45%, rgba(120, 80, 40, .22) 55%, rgba(120, 80, 40, 0)); }
+.jr-left { background: linear-gradient(160deg, #fff3d6, #ffe7f0); padding: 20px 16px; display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }
+.jr-right { padding: 18px 22px 20px;
+  background: repeating-linear-gradient(180deg, transparent 0 38px, rgba(103, 70, 161, .13) 38px 39px), linear-gradient(90deg, transparent 0 46px, rgba(255, 107, 157, .25) 46px 48px, transparent 48px), #fffdf6; }
+.jr-date { margin: 0 0 4px 52px; font-weight: 800; color: var(--magic); text-transform: capitalize; }
+.jr-right .question { font-size: clamp(1.25rem, 2.6vw, 1.6rem); margin: 6px 0 14px; background: none; border: 0; box-shadow: none; padding: 0 0 0 52px; text-align: left; }
+/* сонце з трьома промінчиками */
+.jr-sun { --rays: 0; position: relative; width: 140px; height: 140px; display: grid; place-items: center; }
+.jr-core { font-size: 3.6rem; filter: grayscale(calc(1 - var(--rays) / 3)) drop-shadow(0 0 calc(var(--rays) * 8px) #ffd23f); transition: filter .5s; z-index: 1; }
+.jr-ray { position: absolute; left: 50%; top: 50%; width: 12px; height: 62px; margin: -62px 0 0 -6px; transform-origin: 50% 100%; border-radius: 8px;
+  background: linear-gradient(#ffe066, #ffb703); opacity: .15; transform: rotate(var(--a)) scaleY(.4); transition: opacity .4s, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.jr-ray.r1 { --a: -50deg; } .jr-ray.r2 { --a: 0deg; } .jr-ray.r3 { --a: 50deg; }
+.jr-sun[data-rays="1"] .r1, .jr-sun[data-rays="2"] .r1, .jr-sun[data-rays="2"] .r2,
+.jr-sun.full .jr-ray { opacity: 1; transform: rotate(var(--a)) scaleY(1); }
+.jr-sun.full { animation: jrShine 2s ease-in-out infinite; }
+@keyframes jrShine { 50% { transform: scale(1.06) rotate(4deg); } }
+.jr-sun-t { margin: 0; font-weight: 800; color: #8a5a2b; }
+.jr-label { margin: 8px 0 0; font-weight: 800; font-size: .92rem; color: var(--ink); }
+.jr-moods { display: flex; gap: 4px; }
+.jr-mood { font-size: 1.6rem; width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; background: rgba(255, 255, 255, .7); cursor: pointer; transition: transform .15s; }
+.jr-mood:hover { transform: scale(1.12); }
+.jr-mood[aria-checked="true"] { border-color: var(--magic); background: #fff; transform: scale(1.18); box-shadow: 0 0 0 3px rgba(103, 70, 161, .18); }
+/* Банка радості */
+.jr-jar { margin-top: 10px; display: grid; justify-items: center; gap: 4px; }
+.jr-jar-glass { width: 120px; height: 120px; border: 3px solid rgba(120, 170, 200, .7); border-top-width: 10px; border-top-color: #c99a5b; border-radius: 18px 18px 28px 28px;
+  background: rgba(220, 240, 255, .45); display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 2px; padding: 6px; overflow: hidden; box-shadow: inset 6px 0 10px rgba(255, 255, 255, .7); }
+.jr-jar-glass i { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 18%, var(--c) 45%); }
+.jr-jar-glass i.new { animation: jrDrop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes jrDrop { from { transform: translateY(-110px) scale(1.4); } }
+.jr-jar small { font-weight: 800; color: #8a5a2b; }
+/* рядки радостей */
+.jr-line { display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; align-items: center; margin-bottom: 16px; }
+.jr-ico { font-size: 1.8rem; text-align: center; filter: grayscale(.8); opacity: .6; transition: filter .3s, opacity .3s, transform .3s; }
+.jr-line.done .jr-ico { filter: none; opacity: 1; transform: scale(1.15); }
+.jr-line input { font: 700 1.1rem var(--font-deco, "Pangolin"), var(--font-body); color: #3b2a62; border: 0; border-bottom: 2px dashed rgba(103, 70, 161, .35); background: transparent; padding: 6px 2px; outline: none; min-width: 0; }
+.jr-line input:focus { border-bottom-color: var(--magic); }
+.jr-line.done input { border-bottom-style: solid; border-bottom-color: #f6b93b; }
+.jr-tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
+.jr-tag { font-size: 1.1rem; width: 36px; height: 32px; border-radius: 10px; border: 1px solid rgba(103, 70, 161, .2); background: #fff; cursor: pointer; transition: transform .12s; }
+.jr-tag:hover { transform: translateY(-2px) rotate(-6deg); }
+.jr-tag[aria-pressed="true"] { background: #fff2c4; border-color: #f6b93b; transform: scale(1.1); }
+.jr-actions { text-align: center; margin: 8px 0 0; }
+/* минулі сторінки */
+.jr-past { max-width: 900px; margin: 18px auto 0; }
+.jr-past summary { cursor: pointer; font-weight: 800; color: var(--magic); }
+.jr-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+.jr-page { background: repeating-linear-gradient(180deg, #fffdf6 0 26px, rgba(103, 70, 161, .1) 26px 27px); border-radius: 12px; padding: 10px 14px; box-shadow: 0 4px 12px rgba(40, 20, 80, .1); transform: rotate(-.6deg); }
+.jr-page:nth-child(2n) { transform: rotate(.7deg); }
+.jr-page header { display: flex; justify-content: space-between; font-size: .95rem; color: var(--magic); }
+.jr-page ul { margin: 6px 0 0; padding: 0; list-style: none; } .jr-page li { display: flex; gap: 6px; font-size: .92rem; line-height: 27px; } .jr-page li span { flex: 0 0 auto; }
+@media (max-width: 700px) {
+  .jr-book { grid-template-columns: 1fr; } .jr-book::before { display: none; }
+  .jr-left { grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; padding: 14px; }
+  .jr-sun { width: 100px; height: 100px; grid-row: span 2; } .jr-core { font-size: 2.6rem; } .jr-ray { height: 46px; margin-top: -46px; }
+  .jr-label, .jr-moods, .jr-jar { grid-column: 1 / -1; } .jr-jar { justify-self: center; }
+  .jr-right { padding: 14px; } .jr-date, .jr-right .question { margin-left: 0; padding-left: 0; }
+}
+
+/* ================= Урок «Зілля Зоряного Сяйва»: лабораторія Арії ================= */
+.pt-meter { flex: 1; max-width: 320px; height: 14px; border-radius: 999px; background: #e9e1f7; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(103, 70, 161, .2); }
+.pt-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a29bfe, #ffd23f); transition: width .6s; box-shadow: 0 0 12px #ffd23f; }
+.pt-hint { border: 0; border-radius: 999px; padding: 6px 12px; font: 800 1rem var(--font-body); background: #f4edff; color: var(--magic); cursor: pointer; }
+.pt-hint:disabled { opacity: .45; cursor: default; }
+.pt-lab { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "aria pot" "shelf shelf"; gap: 16px 20px; align-items: end; padding: 18px; border-radius: 22px;
+  background: radial-gradient(circle at 70% 20%, rgba(255, 224, 102, .18), transparent 40%), linear-gradient(180deg, #2b2350 0%, #3d2f6b 60%, #4a3a6e 100%); color: #f4edff; overflow: hidden; }
+.pt-lab::before { content: "✦  ✧  ✦   ✧  ✦"; position: absolute; top: 8px; left: 0; right: 0; text-align: center; letter-spacing: 1.2em; color: rgba(255, 246, 200, .35); font-size: .9rem; }
+.pt-aria { grid-area: aria; display: flex; align-items: flex-end; gap: 12px; }
+.pt-aria img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 28%; background: #fbf5e8; border: 3px solid var(--gold); flex: 0 0 96px; }
+.pt-say { margin: 0; background: #fffaf0; color: var(--ink); border-radius: 16px 16px 16px 4px; padding: 10px 14px; font-weight: 700; line-height: 1.4; max-width: 420px; min-height: 2.8em; }
+/* казанок */
+.pt-cauldron { grid-area: pot; --liq: #6c5c9a; position: relative; width: 170px; height: 150px; }
+.pt-pot { position: absolute; left: 10px; right: 10px; bottom: 22px; height: 96px; border-radius: 22px 22px 70px 70px; background: radial-gradient(circle at 35% 30%, #4b4462, #1f1b2e 70%); box-shadow: inset 0 -10px 18px rgba(0, 0, 0, .5), 0 6px 0 #14111f; }
+.pt-pot::before { content: ""; position: absolute; left: -8px; right: -8px; top: -6px; height: 18px; border-radius: 12px; background: #2c2740; box-shadow: inset 0 3px 0 #4b4462; }
+.pt-liquid { position: absolute; left: 16px; right: 16px; bottom: 98px; height: 20px; z-index: 1; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #fff 0 8%, var(--liq) 40%); box-shadow: 0 0 22px var(--liq); transition: background .5s, box-shadow .5s; }
+.pt-liquid i { position: absolute; bottom: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--liq); border: 2px solid rgba(255, 255, 255, .5); opacity: 0; animation: ptBub 2.2s ease-in infinite; }
+.pt-liquid i:nth-child(1) { left: 20%; } .pt-liquid i:nth-child(2) { left: 50%; animation-delay: .7s; } .pt-liquid i:nth-child(3) { left: 75%; animation-delay: 1.4s; }
+@keyframes ptBub { 0% { transform: translateY(0) scale(.4); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-40px) scale(1); opacity: 0; } }
+.pt-steam { position: absolute; left: 0; right: 0; bottom: 112px; height: 40px; z-index: 2; pointer-events: none; }
+.pt-steam i { position: absolute; bottom: 0; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--liq) 40%, rgba(255, 255, 255, .7)); filter: blur(4px); opacity: 0; animation: ptSteam 3s ease-out infinite; }
+.pt-steam i:nth-child(1) { left: 30%; } .pt-steam i:nth-child(2) { left: 50%; animation-delay: 1s; } .pt-steam i:nth-child(3) { left: 65%; animation-delay: 2s; }
+@keyframes ptSteam { 0% { transform: translateY(0) scale(.5); opacity: 0; } 30% { opacity: .7; } 100% { transform: translateY(-60px) scale(1.6); opacity: 0; } }
+.pt-fire { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 1.8rem; animation: ptFire .5s ease-in-out infinite alternate; }
+@keyframes ptFire { to { transform: translateX(-50%) scale(1.15, .9); } }
+.pt-cauldron.splash .pt-liquid { animation: ptSplash .45s ease-out; }
+@keyframes ptSplash { 40% { transform: scale(1.15, .7); } }
+.pt-cauldron.bubble { animation: ptWobble .6s ease-in-out; }
+.pt-cauldron.bubble .pt-liquid { box-shadow: 0 0 40px 10px var(--liq); }
+@keyframes ptWobble { 25% { transform: rotate(-4deg) scale(1.04); } 75% { transform: rotate(4deg) scale(1.04); } }
+.pt-cauldron.puff .pt-steam i { animation: none; opacity: .95; background: #8d8d99; transform: translateY(-20px) scale(2.4); filter: blur(6px); transition: all .3s; }
+.pt-cauldron.puff { animation: shake .4s; }
+.pt-cauldron.ready .pt-liquid { box-shadow: 0 0 60px 20px #ffe066; }
+.pt-cauldron.ready::after { content: "✨⭐✨"; position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font-size: 1.6rem; white-space: nowrap; animation: prizeIn .6s; }
+/* полиця з флаконами */
+.pt-shelf { grid-area: shelf; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; padding: 12px 10px 8px; border-radius: 14px;
+  background: linear-gradient(180deg, transparent 78%, #8a5a2b 78%, #6b4220 100%); }
+.pt-vial { border: 0; background: none; padding: 0; cursor: pointer; display: grid; justify-items: center; gap: 4px; color: #f4edff; font: 700 .78rem var(--font-body); }
+.pt-vial:disabled { cursor: default; }
+.pt-glass { position: relative; width: 56px; height: 74px; border-radius: 14px 14px 26px 26px; border: 3px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .12); overflow: hidden; display: grid; place-items: center;
+  box-shadow: inset -6px 0 10px rgba(255, 255, 255, .25); transition: transform .15s, box-shadow .2s; }
+.pt-glass::before { content: ""; position: absolute; top: -10px; left: 50%; width: 22px; height: 14px; margin-left: -11px; background: #a0703c; border-radius: 4px; z-index: 2; }
+.pt-in { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(180deg, color-mix(in srgb, var(--v) 70%, #fff), var(--v)); opacity: .85; }
+.pt-e { position: relative; z-index: 1; font-size: 1.6rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); }
+.pt-vial small { max-width: 90px; line-height: 1.15; }
+.pt-vial:not(:disabled):hover .pt-glass { transform: translateY(-4px) rotate(-4deg); }
+.pt-vial.lit .pt-glass { transform: translateY(-8px) scale(1.12); box-shadow: 0 0 0 3px #fff, 0 0 30px 8px var(--v); }
+.pt-vial.lit .pt-in { opacity: 1; }
+.pt-drop { position: absolute; z-index: 5; width: 16px; height: 16px; margin-left: -8px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--v); box-shadow: 0 0 12px var(--v); pointer-events: none; animation: ptDrop .6s ease-in forwards; }
+@keyframes ptDrop { to { transform: translate(var(--dx), var(--dy)) rotate(-45deg) scale(.6); opacity: .2; } }
+@media (max-width: 600px) {
+  .pt-lab { grid-template-columns: 1fr; grid-template-areas: "aria" "pot" "shelf"; justify-items: center; padding: 14px 10px; }
+  .pt-aria img { width: 70px; height: 70px; flex-basis: 70px; } .pt-say { font-size: .95rem; }
+  .pt-shelf { width: 100%; grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .pt-liquid i, .pt-steam i, .pt-fire { animation: none; } }
+@media (min-width: 601px) {
+  .pt-cauldron { width: 210px; height: 180px; } .pt-pot { height: 118px; } .pt-liquid { bottom: 120px; height: 24px; } .pt-steam { bottom: 136px; }
+  .pt-glass { width: 70px; height: 92px; } .pt-e { font-size: 2rem; } .pt-vial small { font-size: .85rem; }
+  .pt-shelf { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+}
+@media (max-width: 600px) {
+  .pt-shelf { background: none; padding: 4px 0; gap: 14px 8px; }
+  .pt-glass { box-shadow: inset -6px 0 10px rgba(255, 255, 255, .25), 0 7px 0 -1px #8a5a2b, 0 10px 6px rgba(0, 0, 0, .3); }
+  .pt-vial small { margin-top: 6px; }
+}
