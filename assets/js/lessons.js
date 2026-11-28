@@ -355,38 +355,81 @@
     },
   });
 
-  /* 4. ДодайСил — камінь реагує на почуття */
+  /* 4. ДодайСил — Похмура Оранжерея: камінь реагує на почуття.
+     Ситуації показують герої; навколо каменя пливуть думки-бульбашки; тепла думка летить у камінь і запалює самоцвіт,
+     холодна лопається сірим туманом (можна спробувати ще). Оранжерея світлішає, зів'ялі квіти розквітають. */
   const FAITH = [
-    ["Камінь ДодайСил у лапках Фіна холодний. Що зробити?", "Згадати, як Краш учив ловити сонячних зайчиків", ["Стиснути камінь щосили", "Сказати: «Я невдаха»"]],
-    ["Друзі втомилися, допомагаючи Фіну.", "Подякувати їм і міцно обійняти", ["Сховатися, щоб нікому не заважати", "Попросити ще більше допомоги"]],
-    ["Луна читає казку на ніч під зоряним небом.", "Відчути тепло і радість поруч із подругою", ["Думати тільки про силу", "Позіхати й не слухати"]],
-    ["У Краша не виходить заклинання.", "Підбадьорити: «У тебе вийде, я поруч!»", ["Посміятися з нього", "Відвернутися"]],
-    ["Фін помилився на уроці, і всі засміялися.", "Посміятися разом і спробувати знову", ["Розсердитися на всіх", "Більше ніколи не пробувати"]],
-    ["То що ж насправді живить ДодайСил?", "Любов до друзів", ["Сила м'язів", "Найскладніші закляття"]],
+    ["fin", "Камінь ДодайСил у лапках Фіна холодний. Що зробити?", "Згадати, як Краш учив ловити сонячних зайчиків", ["Стиснути камінь щосили", "Сказати: «Я невдаха»"]],
+    ["crash luna", "Друзі втомилися, допомагаючи Фіну.", "Подякувати їм і міцно обійняти", ["Сховатися, щоб нікому не заважати", "Попросити ще більше допомоги"]],
+    ["luna", "Луна читає казку на ніч під зоряним небом.", "Відчути тепло і радість поруч із подругою", ["Думати тільки про силу", "Позіхати й не слухати"]],
+    ["crash", "У Краша не виходить заклинання.", "Підбадьорити: «У тебе вийде, я поруч!»", ["Посміятися з нього", "Відвернутися"]],
+    ["fin", "Фін помилився на уроці, і всі засміялися.", "Посміятися разом і спробувати знову", ["Розсердитися на всіх", "Більше ніколи не пробувати"]],
+    ["fin crash luna", "То що ж насправді живить ДодайСил?", "Любов до друзів", ["Сила м'язів", "Найскладніші закляття"]],
   ];
+  const FAITH_COLD = ["Брр… камінь вкрився інеєм. Спробуй тепліше 💛", "Холодна думка розтанула туманом. Яка думка зігріє серце?", "Камінь мовчить… Подумай, що зробив би справжній друг."];
   L({
     id: "faith", guide: "owl", art: "dodaysyl", page: 1, icon: "🔮", title: "Камінь «ДодайСил»", teacher: "Сова-Всезнайка", story: "B02",
     skill: "Віра в себе",
-    intro: "Камінь ДодайСил світиться не від сили, а від щирих почуттів. Допоможи Фіну: обирай теплі думки — і камінь розгориться золотом!",
+    intro: "У Похмурій Оранжереї спить камінь ДодайСил. Він світиться не від сили, а від щирих почуттів! Навколо каменя пливуть думки — торкнись теплої, і вона полетить у камінь та запалить самоцвіт. Запали всі шість — і оранжерея розквітне.",
     moral: "Наймогутніша магія — нерозривний зв'язок дружби.",
     run(area, done) {
-      let k = 0;
-      area.innerHTML = `<div class="stone-wrap"><div class="stone stone-img" id="st" style="--g:0"><img src="${artImg("dodaysyl")}" alt="Камінь ДодайСил"></div><div class="glow-meter"><i id="gm"></i></div></div><div id="qa"></div>`;
-      const st = $("#st", area), gm = $("#gm", area), qa = $("#qa", area);
+      let k = 0, busy = false;
+      const N = FAITH.length;
+      area.innerHTML = `<div class="hud"><span>Думка <b id="dk">1</b> / ${N}</span><span id="dgems">${"◇".repeat(N)}</span></div>
+        <div class="ds-room" id="room" style="--dsg:0">
+          <div class="ds-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="ds-stone-wrap">
+            <div class="ds-gems" aria-hidden="true">${FAITH.map((_, i) => `<span class="ds-gem" style="--i:${i}"></span>`).join("")}</div>
+            <div class="ds-stone" id="st"><img src="${artImg("dodaysyl")}" alt="Камінь ДодайСил"></div>
+            <div class="ds-pedestal"></div>
+          </div>
+          <div class="ds-plants" aria-hidden="true">${FAITH.map(() => `<span class="ds-plant">🥀</span>`).join("")}</div>
+        </div>
+        <div class="ds-scene" id="scene"></div>`;
+      const room = $("#room", area), st = $("#st", area), scene = $("#scene", area), gems = [...area.querySelectorAll(".ds-gem")], plants = [...area.querySelectorAll(".ds-plant")];
+      const FLOWERS = ["🌷", "🌸", "🌻", "🌼", "🌺", "💐"];
       function ask() {
-        const [q, ok, bad] = FAITH[k];
+        const [who, q, ok, bad] = FAITH[k];
         const opts = shuffle([ok, ...bad]);
-        qa.innerHTML = `<p class="question">${esc(q)}</p><p class="hint" style="text-align:center;margin-top:-8px">Обери теплу думку 💛 · ${k} / ${FAITH.length}</p>
-          <div class="answers">${opts.map((o) => `<button class="answer" type="button">${esc(o)}</button>`).join("")}</div><p class="feedback" id="fb"></p>`;
-        qa.querySelectorAll(".answer").forEach((b) => b.addEventListener("click", async () => {
-          if (b.textContent === ok) {
-            qa.querySelectorAll(".answer").forEach((x) => (x.disabled = true));   // захист від подвійного натискання
-            b.classList.add("right"); sfx.good(); k++;
-            st.style.setProperty("--g", k / FAITH.length); gm.style.width = (k / FAITH.length) * 100 + "%";
-            st.classList.add("pulse"); await wait(700); st.classList.remove("pulse");
-            if (k === FAITH.length) { st.querySelector("img").src = artImg("dodaysyl", true); sfx.win(); await wait(900); return done(true, "Камінь спалахнув золотою веселкою!"); }
+        $("#dk", area).textContent = k + 1;
+        scene.innerHTML = `<div class="ds-situation">
+            <div class="ds-heroes">${who.split(" ").map((h) => `<img src="${IMG}heroes/${h}.jpg" alt="">`).join("")}</div>
+            <p class="question">${esc(q)}</p></div>
+          <p class="ds-hint">Обери теплу думку — вона полетить у камінь 💛</p>
+          <div class="ds-thoughts">${opts.map((o, i) => `<button class="ds-thought" type="button" style="--d:${i * 0.4}s">💭 <span>${esc(o)}</span></button>`).join("")}</div>
+          <div id="fb" aria-live="polite"></div>`;
+        scene.querySelectorAll(".ds-thought").forEach((btn) => btn.addEventListener("click", async () => {
+          if (busy || btn.disabled) return;
+          const fb = $("#fb", scene);
+          if (btn.querySelector("span").textContent === ok) {
+            busy = true; scene.querySelectorAll(".ds-thought").forEach((x) => (x.disabled = true));
+            // думка летить у камінь
+            const a = btn.getBoundingClientRect(), c = st.getBoundingClientRect();
+            btn.classList.add("warm");
+            btn.style.setProperty("--fx", (c.left + c.width / 2 - a.left - a.width / 2) + "px");
+            btn.style.setProperty("--fy", (c.top + c.height / 2 - a.top - a.height / 2) + "px");
+            btn.classList.add("fly"); sfx.good();
+            fb.innerHTML = teacherSay("owl", ["Так! Тепла думка — найсильніше паливо.", "Чудово! Камінь відчув твоє серце.", "Саме так — дружба зігріває!", "Молодчина! Ще один самоцвіт засяяв.", "Так тримати! Оранжерея оживає.", "Ось вона — головна таємниця каменя!"][k] || "Так!", "happy", "fb-ok");
+            await wait(650);
+            gems[k].classList.add("on"); plants[k].textContent = FLOWERS[k]; plants[k].classList.add("bloom");
+            k++;
+            room.style.setProperty("--dsg", k / N); $("#dgems", area).textContent = "◆".repeat(k) + "◇".repeat(N - k);
+            st.classList.remove("pulse"); void st.offsetWidth; st.classList.add("pulse");
+            await wait(900);
+            busy = false;
+            if (k === N) {
+              st.querySelector("img").src = artImg("dodaysyl", true); room.classList.add("bloom-all"); sfx.win();
+              const r = st.getBoundingClientRect();
+              if (SV.burst) SV.burst({ emojis: ["💛", "✨", "🌸", "⭐"], confetti: true, count: 50, x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight });
+              await wait(1400);
+              return done(true, "Камінь спалахнув золотою веселкою, а Похмура Оранжерея розквітла!");
+            }
             ask();
-          } else { b.classList.add("wrong"); b.disabled = true; sfx.soft(); $("#fb", qa).textContent = "Камінь лишився холодним… Спробуй тепліше 💛"; }
+          } else {
+            btn.disabled = true; btn.classList.add("cold"); sfx.soft();
+            st.classList.remove("frost"); void st.offsetWidth; st.classList.add("frost");
+            fb.innerHTML = teacherSay("owl", FAITH_COLD[rnd(FAITH_COLD.length)], "talk", "fb-no");
+          }
         }));
       }
       ask();
