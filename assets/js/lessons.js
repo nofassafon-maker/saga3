@@ -284,16 +284,75 @@
   L({
     id: "friendship", guide: "owl", art: "friendship_scent", page: 1, icon: "💞", title: "Мова Дружби", teacher: "Сова-Всезнайка", story: "C08",
     skill: "Емпатія",
-    intro: "У СилаВолії ворогів не проганяють — їх розуміють. Прочитай, що сталося, і обери, що допоможе по-справжньому. Відповідай серцем!",
+    intro: "У СилаВолії ворогів не проганяють — їх розуміють. Вислухай кожного і обери, що допоможе по-справжньому. Кожна відповідь серцем додає дощечку до Мосту Дружби, а зрозумілий персонаж переходить на Острів Друзів. Збудуй міст хоча б із 6 дощечок!",
     moral: "Кожна «темна» істота стає світлішою, коли її зрозуміють.",
-    run(area, done) { quiz(area, done, pick(FRIEND, 8).map(([vid, sit, ok, bad]) => {
-      const v = byId(C.villains, vid);
-      const name = v ? v.name : "";
-      const named = name.split(/[\s-]+/).some((w) => w.length > 3 && sit.includes(w));
-      const head = name && !named ? `<b>${esc(name)}</b>. ` : "";   // не повторювати ім'я двічі
-      return { q: `${head}${esc(sit)}<br><b>Що допоможе?</b>`, ok, bad, after: v && v.became ? `Так і сталося в казці: ${v.name} → ${v.became}.` : "", sid: v && v.story,
-        img: vImg(vid), imgOk: `${IMG}villains/${vid}.gif`, imgCls: "morph-gif" };
-    }), 6, "Ти відповідаєш серцем!"); },
+    /* Міст Дружби: кожна відповідь серцем — дощечка мосту; зрозумілий персонаж перетворюється і переходить на Острів Друзів */
+    run(area, done) {
+      const VOICE = {
+        tinsum: "Усі радісні мрії — у мій мішок! Мої, мої!", spider: "Вони всі мої! Нікому не віддам ані мрійки!",
+        sleepy_bugs: "Хр-р-р… Зірочки такі теплі для подушок…", zabuvaka: "Обійму дзвін… може, хтось нарешті помітить мене…",
+        hurry_ghost: "Швидше! Швидше! Не зупиняйтеся ні на мить!", jester: "Ха-ха-ха! Смійтеся! Ще! Ще! Без упину!",
+        storm: "У-у-у! Ніхто не каже ні «дякую», ні «пробач»!", nyukhokrad: "Мій запах зник… тож заберу всі ваші!",
+        crooked_mirror: "Помилка! Ще одна! Ганьба! Ха!", fear_shadows: "Ми — твої страхи… Боїшся?",
+      };
+      const NEED = 6, items = pick(FRIEND, 8);
+      let i = 0, right = 0, streak = 0;
+      area.innerHTML = `<div class="hud"><span>Історія <b id="qi">1</b> / ${items.length}</span><span>💗 <b id="qr">0</b> / ${NEED}</span></div>
+        <div class="fr-bridge" aria-label="Міст Дружби">
+          <span class="fr-bank l" title="Фін, Краш і Луна"><img src="${IMG}heroes/fin.jpg" alt=""><img src="${IMG}heroes/crash.jpg" alt=""><img src="${IMG}heroes/luna.jpg" alt=""></span>
+          <span class="fr-planks">${items.map((_, k) => `<i data-k="${k}"></i>`).join("")}</span>
+          <span class="fr-bank r" title="Острів Друзів">🏝️</span>
+        </div>
+        <div class="fr-warm" title="Тепло розуміння"><i id="warm"></i></div>
+        <div id="frq"></div>
+        <div class="fr-island" id="island" hidden><p class="fr-island-t">🏝️ Острів Друзів</p><div class="fr-friends" id="friends"></div></div>`;
+      const frq = $("#frq", area), planks = [...area.querySelectorAll(".fr-planks i")], friends = $("#friends", area), island = $("#island", area), warm = $("#warm", area);
+      function ask() {
+        const [vid, sit, ok, bad] = items[i], v = byId(C.villains, vid) || { name: "", became: "" };
+        const opts = shuffle([ok, ...bad]);
+        $("#qi", area).textContent = i + 1;
+        planks.forEach((p, k) => p.classList.toggle("now", k === i));
+        frq.innerHTML = `<div class="fr-card">
+            <div class="fr-who"><div class="fr-pic" id="fpic"><img src="${vImg(vid)}" alt="${esc(v.name)}"></div><b>${esc(v.name)}</b></div>
+            <div class="fr-talk"><p class="fr-bubble">«${esc(VOICE[vid] || "…")}»</p><p class="fr-sit">${esc(sit)}</p></div>
+          </div>
+          <p class="question">Що допоможе по-справжньому?</p>
+          <div class="answers fr-answers">${opts.map((o, k) => `<button class="answer fr-ans" type="button"><span class="fr-l">${"АБВ"[k]}</span>${esc(o)}</button>`).join("")}</div>
+          <div id="fb" aria-live="polite"></div><div class="qnext" id="nx"></div>`;
+        const nx = $("#nx", frq), fb = $("#fb", frq), pic = $("#fpic", frq);
+        frq.querySelectorAll(".fr-ans").forEach((btn) => btn.addEventListener("click", () => {
+          if (nx.childElementCount) return;
+          const good = btn.textContent.slice(1) === ok;
+          frq.querySelectorAll(".fr-ans").forEach((x) => { x.disabled = true; if (x.textContent.slice(1) === ok) x.classList.add("right"); });
+          if (good) {
+            right++; streak++; sfx.good();
+            planks[i].classList.add("ok"); $("#qr", area).textContent = right;
+            warm.style.width = Math.min(100, (right / NEED) * 100) + "%";
+            pic.classList.add("morph"); pic.innerHTML = `<img src="${IMG}villains/${vid}.gif" alt="${esc(v.name)} змінюється">`;
+            const r = pic.getBoundingClientRect();
+            if (SV.burst) SV.burst({ emojis: ["💗", "✨", "🤝"], count: 22, size: 26, x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight });
+            fb.innerHTML = teacherSay("owl", `${streak >= 3 ? `Уже ${streak} поспіль — твоє серце все розуміє! ` : "Так, саме це допомагає! "}${v.became ? esc(v.name) + " → " + esc(v.became) + "." : ""}`, "happy", "fb-ok");
+            // зрозумілий персонаж переходить на Острів Друзів
+            island.hidden = false;
+            friends.insertAdjacentHTML("beforeend", `<span class="fr-friend" title="${esc(v.name)}${v.became ? ": " + esc(v.became) : ""}"><img src="${vImg(vid, true)}" alt="${esc(v.name)}"></span>`);
+          } else {
+            streak = 0; btn.classList.add("wrong"); sfx.soft();
+            planks[i].classList.add("bad"); pic.classList.add("grumpy");
+            fb.innerHTML = teacherSay("owl", `Сила тут не допоможе… Подивись, яку відповідь підсвічено: так говорить серце. ${v.became ? "У казці " + esc(v.name) + " → " + esc(v.became) + "." : ""}`, "talk", "fb-no");
+          }
+          const st = v.story && story(v.story);
+          nx.innerHTML = `${st && readable(st) ? `<a class="btn ghost" href="read.html?id=${st.id}" target="_blank">📖 «${esc(st.title)}»</a>` : ""}<button class="btn" type="button">${i + 1 < items.length ? "Наступна історія →" : "На Острів Друзів 🏝️"}</button>`;
+          nx.querySelector("button").addEventListener("click", (e) => {
+            e.currentTarget.disabled = true; i++;
+            if (i < items.length) return ask();
+            planks.forEach((p) => p.classList.remove("now"));
+            const ok6 = right >= NEED;
+            done(ok6, `Відповідей серцем: ${right} з ${items.length}. ` + (ok6 ? `Міст Дружби збудовано — на Острові Друзів уже ${right} нових друзів!` : `Для мосту потрібно ${NEED} — спробуй ще раз, серце підкаже!`));
+          });
+        }));
+      }
+      ask();
+    },
   });
 
   /* 4. ДодайСил — камінь реагує на почуття */
