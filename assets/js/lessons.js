@@ -803,19 +803,100 @@
     ["Перед виступом на святі тремтять коліна.", "fear", "Уяви поруч Фіна, Краша і Луну — і почни з усмішки."],
     ["Молодший брат знову забрав твої олівці без дозволу.", "anger", "Поясни спокійно, як тобі важливо, — і запропонуй малювати разом."],
     ["Посеред зими на підвіконні раптом розквітла квітка.", "wow", "Світ повний маленьких чудес — їх видно тим, хто вміє дивуватися."],
-    ["Ти забув(-ла) привітати подругу з днем народження.", "shame", "Ніколи не пізно привітати й обійняти — подруга зрадіє."],
+    ["Зовсім вилетіло з голови привітати подругу з днем народження.", "shame", "Ніколи не пізно привітати й обійняти — подруга зрадіє."],
     ["Учитель похвалив твою казку перед усім класом.", "joy", "Поділися радістю вдома — хай світиться ще яскравіше!"],
   ];
+  /* Великий Емоційний Годинник: циферблат із 6 секторів-почуттів. Ситуація з'являється на табличці,
+     обираєш сектор — стрілка повертається туди; правильне почуття вмикає шестерню, перевертає будиночок
+     Міста Перевернутих Емоцій назад і Луна радить, що допомагає. 5 із 7 — годинник іде знову. */
+  const EG = { joy: "#ffc83d", sad: "#5b9bf0", fear: "#9b7be0", anger: "#ef5b4c", wow: "#3fc8b0", shame: "#f28cb8" };
+  const EG_HOUSES = ["🏠", "🏫", "🏪", "🏡", "⛲", "🏰", "🎡"];
   L({
     id: "emotions", guide: "luna", art: "emotion_clock", page: 1, icon: "💗", title: "Великий Емоційний Годинник", teacher: "Луна та Фін", story: "C11",
     skill: "Розуміння почуттів",
-    intro: "У Місті Перевернутих Емоцій Великий Емоційний Годинник збився, і почуття переплуталися. Допоможи розставити їх на місця: прочитай, що сталося, і назви почуття. Упізнай правильно 5 із 7!",
+    intro: "У Місті Перевернутих Емоцій збився Великий Емоційний Годинник — і навіть будинки стоять догори дриґом! Прочитай, що сталося, і поверни стрілку на потрібне почуття. Кожна правильна відповідь вмикає шестерню й перевертає один будиночок назад. Налаштуй 5 із 7 — і годинник знову піде!",
     moral: "Хоробрість, світло і мудрість разом лагодять навіть почуття.",
     run(area, done) {
-      const keys = Object.keys(FEEL);
-      quiz(area, done, pick(EMO, 7).map(([sit, k, tip]) => ({
-        q: `${esc(sit)}<br><b>Яке це почуття?</b>`, ok: FEEL[k], bad: pick(keys.filter((x) => x !== k), 2).map((x) => FEEL[x]), after: "Що допомагає: " + tip, big: FEEL[k].split(" ")[0],
-      })), 5, "Почуття знову на своїх місцях — ти чудово їх розумієш!");
+      const keys = Object.keys(FEEL), items = pick(EMO, 7), NEED = 5, R = 92;
+      let i = 0, right = 0, busy = false, angle = 0;
+      const pt = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return `${(r * Math.cos(t)).toFixed(1)},${(r * Math.sin(t)).toFixed(1)}`; };
+      const sector = (k) => `M0,0 L${pt(k * 60 - 30, R)} A${R},${R} 0 0 1 ${pt(k * 60 + 30, R)} Z`;
+      area.innerHTML = `<div class="eg-city" aria-label="Місто: виправлено будинків 0 з ${items.length}">${items.map((_, k) => `<span class="eg-house" style="--d:${k * 0.15}s">${EG_HOUSES[k]}</span>`).join("")}</div>
+        <div class="eg-wrap">
+          <div class="eg-clock-box">
+            <svg class="eg-clock" id="clk" viewBox="-110 -110 220 220">
+              <circle class="eg-rim" r="106"/>
+              ${keys.map((k, n) => `<g class="eg-sec" data-k="${k}" role="button" tabindex="0" aria-label="${FEEL[k].split(" ")[1]}" style="--c:${EG[k]}">
+                <path d="${sector(n)}"/><text x="${pt(n * 60, 62).split(",")[0]}" y="${pt(n * 60, 62).split(",")[1]}" dy=".35em">${FEEL[k].split(" ")[0]}</text></g>`).join("")}
+              ${Array.from({ length: 12 }, (_, n) => `<line class="eg-tick" x1="0" y1="-98" x2="0" y2="-104" transform="rotate(${n * 30})"/>`).join("")}
+              <g class="eg-hand" id="hand"><path d="M-4,8 L0,-80 L4,8 Z"/><circle r="4" cy="-80"/></g>
+              <circle class="eg-hub" r="17"/>
+              <clipPath id="egHub"><circle r="14"/></clipPath>
+              <image href="${artImg("emotion_clock")}" x="-14" y="-14" width="28" height="28" clip-path="url(#egHub)" preserveAspectRatio="xMidYMid slice"/>
+            </svg>
+            <div class="eg-gears" aria-hidden="true">${items.map(() => `<span class="eg-gear">⚙️</span>`).join("")}</div>
+          </div>
+          <div class="eg-panel">
+            <div class="eg-hud"><span>Подія <b id="ei">1</b> / ${items.length}</span><span>⚙️ <b id="er">0</b> / ${NEED}</span></div>
+            <div class="eg-sign" id="sign"></div>
+            <div class="eg-legend" id="leg">${keys.map((k) => `<button type="button" class="eg-chip" data-k="${k}" style="--c:${EG[k]}">${FEEL[k]}</button>`).join("")}</div>
+            <div id="efb" aria-live="polite"></div><div class="qnext" id="enx"></div>
+          </div>
+        </div>`;
+      const clk = $("#clk", area), hand = $("#hand", area), sign = $("#sign", area), efb = $("#efb", area), enx = $("#enx", area);
+      const houses = [...area.querySelectorAll(".eg-house")], gears = [...area.querySelectorAll(".eg-gear")];
+      const turnTo = (deg) => { let d = ((deg - angle) % 360 + 540) % 360 - 180; angle += d; hand.style.transform = `rotate(${angle}deg)`; };
+      function ask() {
+        const [sit] = items[i];
+        $("#ei", area).textContent = i + 1;
+        sign.innerHTML = `<p class="question">${esc(sit)}</p><p class="eg-ask">Яке це почуття? Торкнись сектора годинника або назви нижче.</p>`;
+        sign.classList.remove("in"); void sign.offsetWidth; sign.classList.add("in");
+        efb.innerHTML = ""; enx.innerHTML = ""; busy = false;
+        clk.classList.remove("solved", "fail"); area.querySelectorAll(".eg-sec, .eg-chip").forEach((x) => x.classList.remove("pick", "right", "wrong"));
+        area.querySelectorAll(".eg-chip").forEach((x) => (x.disabled = false));
+        hand.classList.add("wobble");
+      }
+      function choose(k) {
+        if (busy) return;
+        busy = true; hand.classList.remove("wobble");
+        const [, ok, tip] = items[i], good = k === ok;
+        turnTo(keys.indexOf(k) * 60); sfx.note(keys.indexOf(k));
+        area.querySelectorAll(".eg-chip").forEach((x) => (x.disabled = true));
+        const mark = (kk, cls) => area.querySelectorAll(`[data-k="${kk}"]`).forEach((x) => x.classList.add(cls));
+        setTimeout(() => {
+          if (good) {
+            mark(k, "right"); right++; $("#er", area).textContent = right; sfx.good();
+            gears[i].classList.add("on"); houses[i].classList.add("fixed"); clk.classList.add("solved");
+            efb.innerHTML = teacherSay("luna", `Так, це ${FEEL[ok].split(" ")[1].toLowerCase()}! Що допомагає: ${esc(tip)}`, "happy", "fb-ok");
+          } else {
+            mark(k, "wrong"); mark(ok, "right"); sfx.soft(); clk.classList.add("fail");
+            gears[i].classList.add("off");
+            setTimeout(() => turnTo(keys.indexOf(ok) * 60), 650);
+            efb.innerHTML = teacherSay("luna", `Стрілка тремтить… Тут скоріше ${FEEL[ok].split(" ")[1].toLowerCase()}. Що допомагає: ${esc(tip)}`, "talk", "fb-no");
+          }
+          $(".eg-city", area).setAttribute("aria-label", `Місто: виправлено будинків ${right} з ${items.length}`);
+          const last = i + 1 >= items.length;
+          enx.innerHTML = `<button class="btn" type="button">${last ? "Запустити годинник ⏰" : "Наступна подія →"}</button>`;
+          enx.querySelector("button").addEventListener("click", (e) => {
+            e.currentTarget.disabled = true; i++;
+            if (!last) return ask();
+            const win = right >= NEED;
+            if (win) {
+              clk.classList.add("running"); area.querySelector(".eg-city").classList.add("all"); houses.forEach((h) => h.classList.add("fixed"));
+              sfx.bell(); setTimeout(sfx.bell, 250); setTimeout(sfx.win, 500);
+              const r = clk.getBoundingClientRect();
+              if (SV.burst) SV.burst({ emojis: ["💗", "😊", "✨", "⚙️"], confetti: true, count: 40, x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight });
+            }
+            setTimeout(() => done(win, `Почуттів упізнано: ${right} з ${items.length}. ` + (win ? "Тік-так! Великий Емоційний Годинник знову йде, а місто стоїть як слід — ти чудово розумієш почуття!" : `Щоб годинник пішов, потрібно ${NEED} — спробуй ще раз!`)), win ? 1600 : 0);
+          });
+        }, 450);
+      }
+      area.querySelectorAll(".eg-sec").forEach((g) => {
+        g.addEventListener("click", () => choose(g.dataset.k));
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(g.dataset.k); } });
+      });
+      area.querySelectorAll(".eg-chip").forEach((b) => b.addEventListener("click", () => choose(b.dataset.k)));
+      ask();
     },
   });
 

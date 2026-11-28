@@ -1369,3 +1369,62 @@ body.reader.focus .page-corner { background: linear-gradient(225deg, transparent
   .rd-bubble::before { display: none; } .rd-shards { grid-template-columns: 1fr; } .rd-shard { min-height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-book, .rd-facet.now, .rd-crystal.full, .rd-eye::after { animation: none; } }
+
+/* ================= Урок «Великий Емоційний Годинник» ================= */
+.eg-city { display: flex; justify-content: center; gap: clamp(6px, 2vw, 18px); max-width: 820px; margin: 0 auto 10px; padding: 8px 10px 4px; border-radius: 16px;
+  background: linear-gradient(180deg, #ffe6f2, #fff4dc); box-shadow: inset 0 -6px 0 #cfe8b8; font-size: clamp(1.5rem, 4.5vw, 2.2rem); }
+.eg-house { display: inline-block; transform: rotate(180deg); transition: transform .8s cubic-bezier(.3, 1.6, .5, 1); filter: grayscale(.6); }
+.eg-house.fixed { transform: none; filter: none; }
+.eg-city.all .eg-house { animation: egHop .6s ease-out var(--d) 2; }
+@keyframes egHop { 50% { transform: translateY(-10px); } }
+.eg-wrap { display: flex; gap: 22px; align-items: flex-start; max-width: 900px; margin: 0 auto; }
+.eg-clock-box { flex: 0 0 300px; text-align: center; }
+.eg-clock { width: 300px; height: 300px; overflow: visible; filter: drop-shadow(0 10px 18px rgba(60, 30, 90, .28)); }
+.eg-rim { fill: #fff8ec; stroke: #d8b46a; stroke-width: 6; }
+.eg-sec { cursor: pointer; outline: none; }
+.eg-sec path { fill: color-mix(in srgb, var(--c) 30%, #fff); stroke: #fff; stroke-width: 2; transition: fill .3s, transform .2s; }
+.eg-sec text { font-size: 30px; text-anchor: middle; pointer-events: none; transition: transform .2s; }
+.eg-sec:hover path, .eg-sec:focus-visible path { fill: color-mix(in srgb, var(--c) 60%, #fff); }
+.eg-sec:focus-visible path { stroke: #3b2a62; stroke-width: 3; }
+.eg-sec.right path { fill: var(--c); }
+.eg-sec.wrong path { fill: #b9b4c6; }
+.eg-sec.wrong { animation: shake .4s; }
+.eg-tick { stroke: #b08a3e; stroke-width: 3; stroke-linecap: round; }
+.eg-hand { transform-box: view-box; transform-origin: 0 0; transition: transform .6s cubic-bezier(.3, 1.5, .5, 1); }
+.eg-hand path, .eg-hand circle { fill: #3b2a62; }
+.eg-hand.wobble path { animation: egWob 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 0 0; }
+@keyframes egWob { 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
+.eg-hub { fill: #d8b46a; stroke: #fff; stroke-width: 3; }
+.eg-clock.solved { animation: egPulse .7s ease-out; }
+@keyframes egPulse { 40% { filter: drop-shadow(0 0 22px #ffe066) drop-shadow(0 10px 18px rgba(60, 30, 90, .28)); } }
+.eg-clock.fail { animation: shake .4s; }
+.eg-clock.running .eg-hand { transition: none; animation: egRun 1.2s linear infinite; }
+@keyframes egRun { to { transform: rotate(360deg); } }
+.eg-gears { display: flex; justify-content: center; gap: 4px; margin-top: 8px; font-size: 1.4rem; }
+.eg-gear { opacity: .3; filter: grayscale(1); transition: opacity .3s; }
+.eg-gear.on { opacity: 1; filter: none; animation: egSpin 2.4s linear infinite; }
+.eg-gear.off { opacity: .55; filter: grayscale(1) brightness(.6); }
+@keyframes egSpin { to { transform: rotate(360deg); } }
+.eg-panel { flex: 1; min-width: 0; }
+.eg-hud { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; margin-bottom: 8px; }
+.eg-sign { position: relative; background: #fffaf0; border: 3px solid #d8b46a; border-radius: 18px; padding: 16px 18px 12px; box-shadow: 0 6px 14px rgba(60, 30, 90, .15); }
+.eg-sign::before, .eg-sign::after { content: ""; position: absolute; top: -16px; width: 4px; height: 14px; background: #b08a3e; }
+.eg-sign::before { left: 30%; } .eg-sign::after { right: 30%; }
+.eg-sign.in { animation: egSwing .7s ease-out; transform-origin: 50% -16px; }
+@keyframes egSwing { 0% { transform: rotate(-6deg); opacity: 0; } 50% { transform: rotate(3deg); opacity: 1; } }
+.lesson .eg-sign .question { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; text-align: left; color: #3b2a62; font-size: clamp(1.2rem, 2.5vw, 1.5rem); }
+.lesson .eg-sign .eg-ask { margin: 8px 0 0; font-size: .95rem; color: #8a6d9e; font-weight: 700; }
+.eg-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.eg-chip { border: 0; border-radius: 999px; padding: 9px 8px; font: 800 1rem var(--font-body); cursor: pointer; color: #2b1f4f;
+  background: color-mix(in srgb, var(--c) 28%, #fff); box-shadow: inset 0 0 0 2px var(--c); transition: transform .15s; }
+.eg-chip:hover:not(:disabled) { transform: translateY(-2px); background: color-mix(in srgb, var(--c) 50%, #fff); }
+.eg-chip:disabled { cursor: default; }
+.eg-chip.right { background: var(--c); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.eg-chip.wrong { background: #ddd8e6; box-shadow: inset 0 0 0 2px #b9b4c6; opacity: .7; }
+@media (max-width: 720px) {
+  .eg-wrap { flex-direction: column; align-items: stretch; gap: 10px; }
+  .eg-panel { display: contents; } .eg-hud { order: 1; margin: 0; } .eg-sign { order: 2; margin-top: 12px; } .eg-clock-box { order: 3; } .eg-legend { order: 4; margin: 0; } #efb { order: 5; } #enx { order: 6; }
+  .eg-clock-box { flex: none; } .eg-clock { width: min(260px, 72vw); height: min(260px, 72vw); }
+  .eg-legend { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .eg-hand.wobble path, .eg-gear.on, .eg-clock.running .eg-hand { animation: none; } }
