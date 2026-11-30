@@ -1489,3 +1489,149 @@ body.reader.focus .page-corner { background: linear-gradient(225deg, transparent
   .wf-runes { gap: 4px; } .wf-runes button { font-size: .78rem; padding: 6px 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .wf-flask b { animation: none; } }
+
+/* ================= Стилізовані картинки уроків (assets/img/lessons, джерело — Пригоди Фіна/уроки) ================= */
+/* 1. Заклинання Радості */
+.joy-sun img { width: 1.9em; height: auto; display: block; filter: drop-shadow(0 0 calc(10px + var(--jp) * 24px) rgba(255, 210, 63, .8)); }
+.joy-cloud.sad, .joy-cloud.gold, .joy-cloud.storm, .joy-cloud.happy { background: none !important; box-shadow: none !important; border-radius: 0; width: 104px; height: 80px; }
+.joy-cloud.sad::before, .joy-cloud.sad::after, .joy-cloud.gold::before, .joy-cloud.gold::after, .joy-cloud.storm::before, .joy-cloud.storm::after, .joy-cloud.happy::before, .joy-cloud.happy::after { display: none; }
+.joy-cloud > img { position: relative; z-index: 1; width: 100% !important; height: 100% !important; object-fit: contain; border: 0 !important; border-radius: 0 !important; pointer-events: none; }
+.joy-cloud.gold { width: 96px; height: 74px; filter: drop-shadow(0 0 14px rgba(255, 210, 63, .9)); }
+.joy-cloud.storm { width: 112px; height: 92px; }
+.joy-cloud.happy > span { position: absolute; z-index: 2; left: 50%; top: -10px; transform: translateX(-50%); font-size: 1.5rem; }
+.joy-crash img { width: 84px; height: 84px; object-fit: contain; border-radius: 50%; padding: 3px; }
+
+/* 2. Зілля Зоряного Сяйва */
+.pt-lab { background: linear-gradient(180deg, rgba(20, 12, 40, .45), rgba(20, 12, 40, .7)), url(../img/lessons/potion-lab-bg.jpg) center / cover; }
+.pt-cauldron { width: 190px; height: 180px; }
+.pt-pot-img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; z-index: 0; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+.pt-cauldron .pt-liquid { left: 22%; right: 22%; bottom: 68%; height: 16px; }
+.pt-cauldron .pt-steam { z-index: 2; }
+.pt-glass.img { width: 64px; height: 84px; border: 0; background: none; box-shadow: none; overflow: visible; border-radius: 0; }
+.pt-glass.img::before { display: none; }
+.pt-glass.img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); transition: filter .2s; }
+.pt-vial.lit .pt-glass.img { box-shadow: none; }
+.pt-vial.lit .pt-glass.img img { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px var(--v)) brightness(1.15); }
+.pt-ready { position: absolute; left: 50%; bottom: 62%; width: 92px; transform: translateX(-50%); z-index: 3; animation: ptReady 1s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 0 20px #ffe066); }
+@keyframes ptReady { from { transform: translate(-50%, 40px) scale(.3); opacity: 0; } }
+.pt-cauldron.ready::after { content: none; }
+
+/* 7. Щоденник Радості */
+@media (min-width: 761px) {
+  .jr-book { grid-template-columns: 1fr 1fr; column-gap: 7%; padding: 5.5% 7% 7.5% 7.5%; background: url(../img/lessons/journal-book.jpg) center / 100% 100% no-repeat; box-shadow: 0 14px 30px rgba(60, 30, 20, .25); }
+  .jr-book::before { display: none; }
+  .jr-book .jr-left, .jr-book .jr-right { background: none; }
+}
+img.jr-core { width: 70px; height: 70px; object-fit: contain; }
+.jr-mood { display: grid; place-items: center; padding: 2px; }
+.jr-mood img { width: 36px; height: 36px; object-fit: contain; }
+.jr-tag { display: grid; place-items: center; padding: 1px; width: 38px; height: 38px; border-radius: 50%; }
+.jr-tag img { width: 32px; height: 32px; object-fit: contain; }
+.jr-ico img { width: 40px; height: 40px; object-fit: contain; display: block; margin: auto; }
+.jr-pages li span img { width: 22px; height: 22px; vertical-align: middle; }
+.jr-pmood { width: 26px; height: 26px; }
+.jr-jar-glass { width: 112px; height: 160px; border: 0; border-radius: 0; background: url(../img/lessons/journal-jar.webp) center bottom / contain no-repeat; padding: 44px 16px 14px; align-content: end; }
+
+/* 3. Мова Дружби */
+.fr-bridge { position: relative; min-height: 120px; align-items: flex-end; padding: 0 0 22px; background: url(../img/lessons/friendship-chasm-bg.jpg) center / cover; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 6px 16px rgba(40, 20, 80, .18); }
+.fr-bank.l { margin-left: 4%; margin-bottom: 18px; }
+.fr-bank.r { visibility: hidden; flex-basis: 16%; }
+.fr-planks { height: 30px; border-bottom: 0; gap: 0; margin-bottom: 18px; }
+.fr-planks i { height: 26px; border-radius: 4px; background: rgba(255, 255, 255, .25); border: 2px dashed rgba(255, 255, 255, .8); }
+.fr-planks i.ok, .fr-planks i.bad { border: 0; border-radius: 0; background: url(../img/lessons/friendship-plank.webp) center / 100% 100% no-repeat; }
+.fr-planks i.bad { background-image: url(../img/lessons/friendship-plank-cracked.webp); }
+.fr-planks i.ok::after, .fr-planks i.bad::after { content: none; }
+.fr-island { background: linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, 0) 40%), url(../img/lessons/friendship-island.jpg) center 70% / cover; min-height: 150px; }
+.fr-island-t { display: inline-block; padding: 10px 44px 14px; background: url(../img/lessons/friendship-warmth.webp) center / 100% 100% no-repeat; color: #6a4a1a; font-family: var(--font-deco, "Pangolin"), var(--font-body); }
+
+/* 4. Камінь ДодайСил */
+.ds-room { background: url(../img/lessons/faith-greenhouse-dusk.jpg) center / cover !important; }
+.ds-room::before { left: 0; right: 0; top: 0; bottom: 0; height: auto; border: 0; border-radius: 0; background: url(../img/lessons/faith-greenhouse-bloom.jpg) center / cover; opacity: var(--dsg); transition: opacity .9s; }
+.ds-gem { width: 34px; height: 34px; margin: -17px; border: 0 !important; border-radius: 0; box-shadow: none !important; background: url(../img/lessons/faith-gem-off.webp) center / contain no-repeat !important;
+  transform: rotate(calc(var(--i) * 60deg - 90deg)) translateX(100px) rotate(calc(90deg - var(--i) * 60deg)); }
+.ds-gem.on { background-image: url(../img/lessons/faith-gem-on.webp) !important; filter: drop-shadow(0 0 10px #ffd23f); }
+.ds-plant img { width: 46px; height: auto; display: block; }
+.ds-thought:not(.warm):not(.cold) { background: url(../img/lessons/faith-thought.webp) center / 100% 100% no-repeat; box-shadow: none; padding: 26px 30px 34px 34px; border-radius: 0; }
+.ds-thought:not(.warm):not(.cold):hover { box-shadow: none; filter: drop-shadow(0 0 8px rgba(216, 180, 106, .9)); }
+
+/* 5. Книга ЗбирайЗнань */
+.kb-lock { position: relative; width: min(420px, 92vw); aspect-ratio: 760 / 261; padding: 0; gap: 0; border-radius: 0; box-shadow: none; background: url(../img/lessons/knowledge-lock.webp) center / 100% 100% no-repeat; display: block; }
+.kb-key { position: absolute; top: 30%; width: 8%; height: 56%; border-radius: 0; background: none !important; box-shadow: none !important; opacity: 0; filter: none; left: calc(var(--kx) - 4%); }
+.kb-key img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 6px #ffd23f); }
+.kb-key.in { opacity: 1; }
+.kb-lock.unlocked { background-image: url(../img/lessons/knowledge-lock-open.webp); aspect-ratio: 760 / 300; box-shadow: none; filter: drop-shadow(0 0 18px #ffd23f); }
+.kb-lock.unlocked .kb-key { display: none; }
+@media (min-width: 761px) {
+  .kb-book { background: url(../img/lessons/knowledge-book-spread.jpg) center / 100% 100% no-repeat; padding: 3.6% 5% 5.4%; box-shadow: 0 16px 34px rgba(40, 20, 80, .28); }
+  .kb-spread { grid-template-columns: 1fr 1fr; background: none; overflow: visible; }
+  .kb-spread::before { display: none; }
+  .kb-left, .kb-right { background: none; }
+}
+
+/* 6. Іспит СловоСтріл */
+.ex-hall { background: linear-gradient(180deg, rgba(23, 19, 42, .25), rgba(23, 19, 42, .55)), url(../img/lessons/exam-hall-bg.jpg) center 30% / cover; }
+.ex-hall.boss { background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, #ffe066 calc(var(--xf) * 60%), transparent) 0%, transparent 55%), linear-gradient(180deg, rgba(10, 8, 24, .7), rgba(23, 19, 42, .75)), url(../img/lessons/exam-hall-bg.jpg) center 30% / cover; }
+.ex-word span { background: url(../img/lessons/exam-word-scroll.webp) center / 100% 100% no-repeat; box-shadow: none; border-radius: 0; padding: 16px 34px 18px; color: #5a3d00; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+.ex-word span::before, .ex-word span::after { display: none; }
+.ex-word.magic span { background: url(../img/lessons/exam-word-scroll.webp) center / 100% 100% no-repeat; color: #b0306a; text-shadow: 0 0 6px #fff, 0 0 2px #fff; box-shadow: none; animation: exRainbow 1.6s linear infinite; }
+@keyframes exRainbow { 0%, 100% { filter: drop-shadow(0 0 10px #ff6b9d) drop-shadow(0 0 4px #fff); } 33% { filter: drop-shadow(0 0 10px #48dbfb) drop-shadow(0 0 4px #fff); } 66% { filter: drop-shadow(0 0 10px #feca57) drop-shadow(0 0 4px #fff); } }
+.ex-word.pixel span { background: none; box-shadow: none; padding: 0; filter: drop-shadow(0 0 8px rgba(120, 120, 140, .7)); }
+.ex-word.pixel span img { width: 58px; height: 58px; display: block; }
+.ex-nanoput { width: 104px; height: 90px; border: 0; border-radius: 0; object-fit: contain; background: none; box-shadow: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+
+/* 8. Кристал Мудрості */
+.rd-scene { background: linear-gradient(180deg, rgba(30, 18, 60, .15), rgba(30, 18, 60, .45)), url(../img/lessons/riddles-shelves-bg.jpg) center / cover; }
+.rd-rim { display: none; }
+.rd-facet { stroke: none; }
+.rd-book { background: none; box-shadow: none; flex: 0 0 120px; height: auto; border-radius: 0; }
+.rd-book img { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+.rd-book .rd-eye, .rd-book .rd-mouth { display: none; }
+.rd-shard { clip-path: none; background: url(../img/lessons/riddles-shard.webp) center / 100% 100% no-repeat; padding: 14px 30px; filter: drop-shadow(0 4px 8px rgba(40, 20, 80, .25)); }
+.rd-shard:hover:not(:disabled) { background: url(../img/lessons/riddles-shard.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 10px #ffe066) brightness(1.06); }
+.rd-shard.right { background: url(../img/lessons/riddles-shard.webp) center / 100% 100% no-repeat; filter: sepia(.6) hue-rotate(60deg) saturate(2.2) drop-shadow(0 0 10px #6dd36a); }
+.rd-shard.wrong { background: url(../img/lessons/riddles-shard.webp) center / 100% 100% no-repeat; filter: sepia(.7) hue-rotate(-40deg) saturate(2.6) brightness(.95); }
+.rd-hint { padding: 3px 12px 3px 3px; }
+.rd-hint img { width: 38px; height: 38px; border-radius: 0; object-fit: contain; }
+
+/* 9. Емоційний Годинник */
+.eg-rim { fill: #fff8ec; stroke: none; }
+.eg-sec text { display: none; }
+.eg-feel { pointer-events: none; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+.eg-sec:hover .eg-feel, .eg-sec.right .eg-feel { transform: scale(1.12); }
+.eg-sec.wrong .eg-feel { filter: grayscale(1); opacity: .7; }
+.eg-tick { display: none; }
+.eg-rimimg { pointer-events: none; }
+.eg-hand image { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); }
+.eg-city { background: url(../img/lessons/emotion-city-bg.jpg) center 60% / cover; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6); padding: 10px 10px 6px; }
+.eg-house img { width: clamp(40px, 7vw, 64px); height: auto; display: block; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .25)); }
+.eg-gears { align-items: center; gap: 6px; }
+img.eg-gear { width: 26px; height: 26px; }
+.eg-hgear { width: 22px; height: 22px; vertical-align: -5px; }
+.eg-sign { border: 0; border-radius: 0; box-shadow: none; background: url(../img/lessons/emotion-sign.webp) center / 100% 100% no-repeat; padding: 15% 9% 6%; filter: drop-shadow(0 6px 10px rgba(60, 30, 90, .2)); }
+.eg-sign::before, .eg-sign::after { display: none; }
+
+/* 10. Майстерня Артефактів */
+.wf-altar { background: linear-gradient(180deg, rgba(20, 14, 40, .1), rgba(20, 14, 40, .55)), url(../img/lessons/forge-altar-bg.jpg) center / cover; }
+.wf-tile img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .2)); }
+.wf-flask { width: 52px; height: 64px; border: 0; border-radius: 0; background: none; overflow: visible; }
+.wf-flask b { inset: auto 13% 5% 13%; height: 52%; border-radius: 50%; overflow: hidden; }
+.wf-flask::after { content: ""; position: absolute; inset: 0; background: url(../img/lessons/forge-flask.webp) center / contain no-repeat; }
+.wf-ri { width: 52px; height: 52px; background: none; box-shadow: none; border-radius: 0; object-fit: contain; }
+.wf-dice img { width: 38px; height: 38px; object-fit: contain; display: block; margin: auto; }
+.wf-plate { background: url(../img/lessons/forge-nameplate.webp) center / 100% 100% no-repeat; padding: 12px 24px; border-radius: 0; }
+
+/* Зали школи й зірки */
+img.zone-ico { padding: 0; background: none; object-fit: contain; width: 64px; height: 64px; filter: drop-shadow(0 4px 8px rgba(40, 20, 80, .2)); }
+.star-row img { width: 30px; height: 30px; vertical-align: middle; }
+.zone-count img, .lc-star { width: 18px; height: 18px; vertical-align: -3px; }
+@media (max-width: 760px) {
+  .rd-book { flex-basis: auto; width: 96px; }
+  .fr-bridge { min-height: 96px; }
+}
+.eg-clock { margin-top: 28px; }
+.eg-hud span { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.wf-flask b { z-index: 1; mix-blend-mode: multiply; opacity: .9; }
+.wf-plate small { font-size: .85em; }
+.star-row img { width: clamp(20px, 6.4vw, 30px); height: auto; }
+.zone-count { white-space: nowrap; }
+.zone-count { display: inline-flex !important; align-items: center; gap: 4px; }

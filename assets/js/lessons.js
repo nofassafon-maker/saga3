@@ -48,6 +48,7 @@
 
   /* ---------- вчителі (анімовані портрети з «Пригоди Фіна/персони») і картинки ---------- */
   const IMG = "assets/img/";
+  const LIMG = (n) => `${IMG}lessons/${n}.webp`;   // стилізовані картинки уроків (Пригоди Фіна/уроки)
   const TEACH = {
     owl: { name: "Сова-Всезнайка", talk: IMG + "school/owl-talk.gif", happy: IMG + "school/owl-happy.gif" },
     aria: { name: "Професорка Арія", talk: IMG + "school/aria-talk.gif", happy: IMG + "school/aria-happy.gif" },
@@ -92,11 +93,11 @@
       const JOY = ["🌈", "⭐", "🌸", "🦋", "🌻", "✨", "🎈", "💛"];
       area.innerHTML = `<div class="hud joy-hud"><span>🌈 <b id="sc">0</b> / ${GOAL}</span><span class="joy-combo" id="cb"></span><div class="timer"><i id="tm"></i></div></div>
         <div class="joy-sky" id="sky" style="--jp:0">
-          <div class="joy-sun" aria-hidden="true">☀️</div>
+          <div class="joy-sun" aria-hidden="true"><img src="${LIMG("joy-sun")}" alt=""></div>
           <div class="joy-rainbow" aria-hidden="true"></div>
           <img class="joy-school" src="${IMG}school-s.jpg" alt="">
           <button class="joy-crash" id="cr" type="button" disabled aria-label="Дзвіночок Радості Краша (ще заряджається)" style="--c:0">
-            <img src="${IMG}heroes/crash.jpg" alt=""><span class="jc-ico">🔔</span><small id="crt">заряджаю…</small></button>
+            <img src="${LIMG("joy-crash-bell")}" alt=""><small id="crt">заряджаю…</small></button>
         </div>`;
       const sky = $("#sky", area), sc = $("#sc", area), tm = $("#tm", area), cb = $("#cb", area), cr = $("#cr", area), crt = $("#crt", area);
       let score = 0, over = false, clock = null, every = 950, combo = 0, lastHit = 0, charge = 0;
@@ -131,7 +132,7 @@
           return;
         }
         const gold = kind === "gold";
-        c.classList.add("happy"); c.innerHTML = `<span>${gold ? "🌈" : JOY[rnd(JOY.length)]}</span>`;
+        c.classList.add("happy"); c.innerHTML = `<img src="${LIMG(gold ? "joy-cloud-gold" : "joy-cloud-happy")}" alt=""><span>${gold ? "🌈" : JOY[rnd(JOY.length)]}</span>`;
         setTimeout(() => c.remove(), 650);
         let pts = gold ? 3 : 1;
         if (!bySpell) {
@@ -151,7 +152,7 @@
         const c = document.createElement("button");
         c.type = "button"; c.className = "cloud joy-cloud " + kind; c.dataset.kind = kind;
         c.setAttribute("aria-label", kind === "storm" ? "Грозова хмара НаноПута — не чіпай!" : kind === "gold" ? "Золота хмаринка" : "Сіра хмаринка");
-        c.innerHTML = kind === "storm" ? `<img src="${IMG}villains/nanoput-before-s.jpg" alt=""><span>⚡</span>` : `<span>${kind === "gold" ? "🌟" : "😟"}</span>`;
+        c.innerHTML = `<img src="${LIMG("joy-cloud-" + kind)}" alt="">`;
         c.style.left = 3 + rnd(70) + "%";
         const dur = Math.max(2600, (kind === "gold" ? 3800 : 5600) - score * 120);
         c.style.animationDuration = dur + "ms";
@@ -187,6 +188,7 @@
     ["⭐", "Зоряний пил", "#ffd23f"], ["🌙", "Місячна роса", "#7fb7e8"], ["🌸", "Пелюстка мрії", "#f3a9b9"],
     ["🍯", "Сонячний мед", "#f6a33b"], ["🍀", "Лист сміливості", "#77c9b1"], ["🔮", "Краплина мудрості", "#a78bd2"],
   ];
+  const POTION_VIAL = ["stardust", "moondew", "dreampetal", "sunhoney", "courage", "wisdom"];
   const POTION_SAY = ["Чудово! Зілля вже мерехтить.", "Так! Казанок співає від радості.", "Блискуче — оце майстерність!", "Ще трішки — і зорі засяють!", "Неймовірно! Зілля майже готове."];
   L({
     id: "potion", guide: "aria", art: "", page: 2, icon: "🧪", title: "Зілля Зоряного Сяйва", teacher: "Професорка Арія та Луна", story: "B05",
@@ -201,7 +203,7 @@
           <button class="pt-hint" id="hint" type="button" title="Медальйон Луни: показати рецепт ще раз">🔮 <b id="hn">${hints}</b></button></div>
         <div class="pt-lab">
           <div class="pt-aria"><img src="${TEACH.aria.talk}" alt="Професорка Арія"><p class="pt-say" id="msg" aria-live="polite">Дивись уважно…</p></div>
-          <div class="pt-cauldron" id="cd" style="--liq:#6c5c9a"><div class="pt-steam"><i></i><i></i><i></i></div><div class="pt-liquid"><i></i><i></i><i></i></div><div class="pt-pot"></div><div class="pt-fire">🔥</div></div>
+          <div class="pt-cauldron" id="cd" style="--liq:#6c5c9a"><div class="pt-steam"><i></i><i></i><i></i></div><div class="pt-liquid"><i></i><i></i><i></i></div><img class="pt-pot-img" src="${LIMG("potion-cauldron")}" alt=""></div>
           <div class="pt-shelf" id="shelf"></div>
         </div>`;
       const shelf = $("#shelf", area), msg = $("#msg", area), rd = $("#rd", area), cd = $("#cd", area), pm = $("#pm", area), hintB = $("#hint", area), hn = $("#hn", area), aria = $(".pt-aria img", area);
@@ -209,7 +211,7 @@
       const say = (t, happy) => { msg.textContent = t; aria.src = happy ? TEACH.aria.happy : TEACH.aria.talk; };
       function drawShelf() {
         shelf.innerHTML = POTION_ING.slice(0, count).map(([e, n, c], i) => `<button class="pt-vial" data-i="${i}" type="button" aria-label="${n}" style="--v:${c}" disabled>
-          <span class="pt-glass"><span class="pt-in"></span><span class="pt-e">${e}</span></span><small>${n}</small></button>`).join("");
+          <span class="pt-glass img"><img src="${LIMG("vial-" + POTION_VIAL[i])}" alt=""></span><small>${n}</small></button>`).join("");
         shelf.querySelectorAll(".pt-vial").forEach((b) => b.addEventListener("click", () => pick(+b.dataset.i)));
       }
       const vials = () => [...shelf.querySelectorAll(".pt-vial")];
@@ -251,7 +253,7 @@
           await wait(650); cd.classList.add("bubble"); sfx.good(); say(POTION_SAY[(round - 1) % POTION_SAY.length], true);
           await wait(900); cd.classList.remove("bubble");
           if (round === ROUNDS) {
-            cd.classList.add("ready"); cd.style.setProperty("--liq", "#ffe066"); sfx.win(); say("Зілля Зоряного Сяйва готове! ✨", true);
+            cd.classList.add("ready"); cd.style.setProperty("--liq", "#ffe066"); cd.insertAdjacentHTML("beforeend", `<img class="pt-ready" src="${LIMG("potion-ready")}" alt="Зілля Зоряного Сяйва">`); sfx.win(); say("Зілля Зоряного Сяйва готове! ✨", true);
             await wait(1400);
             return done(true, "Зілля Зоряного Сяйва готове — воно сяє, як ціле небо!");
           }
@@ -305,7 +307,7 @@
         </div>
         <div class="fr-warm" title="Тепло розуміння"><i id="warm"></i></div>
         <div id="frq"></div>
-        <div class="fr-island" id="island" hidden><p class="fr-island-t">🏝️ Острів Друзів</p><div class="fr-friends" id="friends"></div></div>`;
+        <div class="fr-island" id="island" hidden><p class="fr-island-t">Острів Друзів</p><div class="fr-friends" id="friends"></div></div>`;
       const frq = $("#frq", area), planks = [...area.querySelectorAll(".fr-planks i")], friends = $("#friends", area), island = $("#island", area), warm = $("#warm", area);
       function ask() {
         const [vid, sit, ok, bad] = items[i], v = byId(C.villains, vid) || { name: "", became: "" };
@@ -383,7 +385,7 @@
             <div class="ds-stone" id="st"><img src="${artImg("dodaysyl")}" alt="Камінь ДодайСил"></div>
             <div class="ds-pedestal"></div>
           </div>
-          <div class="ds-plants" aria-hidden="true">${FAITH.map(() => `<span class="ds-plant">🥀</span>`).join("")}</div>
+          <div class="ds-plants" aria-hidden="true">${FAITH.map(() => `<span class="ds-plant"><img src="${LIMG("faith-plant-wilted")}" alt=""></span>`).join("")}</div>
         </div>
         <div class="ds-scene" id="scene"></div>`;
       const room = $("#room", area), st = $("#st", area), scene = $("#scene", area), gems = [...area.querySelectorAll(".ds-gem")], plants = [...area.querySelectorAll(".ds-plant")];
@@ -411,7 +413,7 @@
             btn.classList.add("fly"); sfx.good();
             fb.innerHTML = teacherSay("owl", ["Так! Тепла думка — найсильніше паливо.", "Чудово! Камінь відчув твоє серце.", "Саме так — дружба зігріває!", "Молодчина! Ще один самоцвіт засяяв.", "Так тримати! Оранжерея оживає.", "Ось вона — головна таємниця каменя!"][k] || "Так!", "happy", "fb-ok");
             await wait(650);
-            gems[k].classList.add("on"); plants[k].textContent = FLOWERS[k]; plants[k].classList.add("bloom");
+            gems[k].classList.add("on"); plants[k].innerHTML = `<img src="${LIMG("faith-plant-bloom")}" alt="">`; plants[k].classList.add("bloom");
             k++;
             room.style.setProperty("--dsg", k / N); $("#dgems", area).textContent = "◆".repeat(k) + "◇".repeat(N - k);
             st.classList.remove("pulse"); void st.offsetWidth; st.classList.add("pulse");
@@ -461,7 +463,7 @@
       const items = knowledgeQuestions(), NEED = 7;
       let i = 0, right = 0;
       area.innerHTML = `<div class="kb-top">
-          <div class="kb-lock" aria-label="Замок книги: ключиків 0 з ${NEED}">${Array.from({ length: NEED }, () => `<span class="kb-key">🔑</span>`).join("")}</div>
+          <div class="kb-lock" aria-label="Замок книги: ключиків 0 з ${NEED}">${Array.from({ length: NEED }, (_, n) => `<span class="kb-key" style="--kx:${14 + n * 12}%"><img src="${LIMG("knowledge-key")}" alt=""></span>`).join("")}</div>
           <span class="kb-page">Сторінка <b id="kp">1</b> / ${items.length}</span></div>
         <div class="kb-book" id="book"><div class="kb-spread" id="spread"></div></div>
         <div id="kfb" aria-live="polite"></div><div class="qnext" id="knx"></div>`;
@@ -534,7 +536,7 @@
         <div class="ex-hall" id="sky" style="--xf:0">
           <div class="ex-windows" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="ex-judge"><img id="judge" src="${TEACH.owl.talk}" alt="Сова-Всезнайка"><span id="jsay">Почнімо іспит!</span></div>
-          <img class="ex-nanoput" id="np" src="${IMG}villains/nanoput-before-s.jpg" alt="НаноПут">
+          <img class="ex-nanoput" id="np" src="${LIMG("exam-nanoput")}" alt="НаноПут">
           <div class="ex-crystal" id="cr"><div class="ex-fill"></div><img src="${artImg("crystal")}" alt="Магічний Кристал"><div class="ex-cracks" id="cracks"></div></div>
           <div class="ex-pedestal"></div>
         </div>`;
@@ -558,7 +560,7 @@
         const roll = Math.random(), bad = roll < (boss ? 0.42 : 0.3), magic = !bad && roll > 0.9;
         const w = document.createElement("button");
         w.type = "button"; w.className = "ex-word" + (bad ? " pixel" : magic ? " magic" : "");
-        w.innerHTML = bad ? "<span>👾</span>" : `<span>${esc(magic ? MAGIC[rnd(MAGIC.length)] : WORDS[rnd(WORDS.length)])}</span>`;
+        w.innerHTML = bad ? `<span><img src="${LIMG("exam-pixel")}" alt=""></span>` : `<span>${esc(magic ? MAGIC[rnd(MAGIC.length)] : WORDS[rnd(WORDS.length)])}</span>`;
         w.setAttribute("aria-label", bad ? "Піксель НаноПута — не чіпай" : magic ? "Чарівне слово" : "Добре слово");
         w.style.left = (bad && boss ? 30 + rnd(40) : magic ? 3 + rnd(38) : 3 + rnd(62)) + "%";   // довгі чарівні фрази не виходять за край
         const dur = Math.max(3000, (magic ? 5200 : 6200) - score * 160);
@@ -598,7 +600,7 @@
         if (over) return;
         over = true; clock && clock.stop();
         if (ok) {
-          sky.classList.add("won"); np.classList.add("shatter"); sfx.win(); say("Кристал сяє! Іспит складено!", true);
+          sky.classList.add("won"); np.src = LIMG("exam-nanoput-poof"); np.classList.add("shatter"); sfx.win(); say("Кристал сяє! Іспит складено!", true);
           sky.querySelectorAll(".ex-word.pixel").forEach((x) => x.classList.add("poof"));
         }
         setTimeout(() => done(ok, ok ? "«Ні! Занадто багато доброти!» — НаноПут розсипався на нешкідливі пікселі, а Магічний Кристал сяє на всю Залу!" : `Кристал наповнено на ${score} з ${GOAL}. Ще трішки добрих слів — і все вийде!`), ok ? 1500 : 0);
@@ -632,10 +634,10 @@
       const tags = [null, null, null];
       area.innerHTML = `<form class="jr-book" id="jf" novalidate>
         <div class="jr-left">
-          <div class="jr-sun" id="sun" style="--rays:0"><span class="jr-ray r1"></span><span class="jr-ray r2"></span><span class="jr-ray r3"></span><span class="jr-core">☀️</span></div>
+          <div class="jr-sun" id="sun" style="--rays:0"><span class="jr-ray r1"></span><span class="jr-ray r2"></span><span class="jr-ray r3"></span><img class="jr-core" src="${LIMG("journal-sun")}" alt=""></div>
           <p class="jr-sun-t" id="sunt">Запали три промінчики радості!</p>
           <p class="jr-label">Як ти почуваєшся сьогодні?</p>
-          <div class="jr-moods" role="radiogroup" aria-label="Настрій дня">${JR_MOODS.map(([e, t], k) => `<button type="button" class="jr-mood" data-k="${k}" role="radio" aria-checked="false" aria-label="${t}" title="${t}">${e}</button>`).join("")}</div>
+          <div class="jr-moods" role="radiogroup" aria-label="Настрій дня">${JR_MOODS.map(([e, t], k) => `<button type="button" class="jr-mood" data-k="${k}" role="radio" aria-checked="false" aria-label="${t}" title="${t}"><img src="${LIMG("mood-" + (k + 1))}" alt=""></button>`).join("")}</div>
           <div class="jr-jar" aria-label="Банка радості: ${pastBalls} кульок">
             <div class="jr-jar-glass" id="jar">${Array.from({ length: Math.min(pastBalls, 60) }, (_, k) => `<i style="--c:${JR_MARBLE[k % JR_MARBLE.length]}"></i>`).join("")}</div>
             <small>Банка радості · <b id="jarN">${pastBalls}</b></small>
@@ -647,14 +649,14 @@
           ${[0, 1, 2].map((k) => `<div class="jr-line" data-k="${k}">
             <span class="jr-ico" id="ji${k}">${["🌈", "⭐", "🌸"][k]}</span>
             <input name="g${k}" id="g${k}" maxlength="80" placeholder="Обери наліпку або напиши своє…" autocomplete="off" aria-label="Радість ${k + 1}">
-            <div class="jr-tags">${JR_TAGS.map(([id, e, t]) => `<button type="button" class="jr-tag" data-k="${k}" data-t="${id}" title="${t}" aria-label="${t}">${e}</button>`).join("")}</div>
+            <div class="jr-tags">${JR_TAGS.map(([id, e, t]) => `<button type="button" class="jr-tag" data-k="${k}" data-t="${id}" title="${t}" aria-label="${t}"><img src="${LIMG("sticker-" + id)}" alt=""></button>`).join("")}</div>
           </div>`).join("")}
           <p class="jr-actions"><button class="btn gold" type="submit" id="jsave" disabled>🔔 Записати в щоденник</button></p>
         </div>
       </form>
       ${list.length ? `<details class="jr-past"><summary>📖 Мої сторінки щоденника (${list.length})</summary><div class="jr-pages">${list.slice().reverse().map((e) => `<article class="jr-page">
-          <header><b>${esc(e.d)}</b>${e.mood != null && JR_MOODS[e.mood] ? `<span title="${JR_MOODS[e.mood][1]}">${JR_MOODS[e.mood][0]}</span>` : ""}</header>
-          <ul>${e.g.map((g, k) => { const t = e.tags && JR_TAGS.find((x) => x[0] === e.tags[k]); return `<li><span>${t ? t[1] : ["🌈", "⭐", "🌸"][k] || "✨"}</span>${esc(g)}</li>`; }).join("")}</ul></article>`).join("")}</div></details>` : ""}`;
+          <header><b>${esc(e.d)}</b>${e.mood != null && JR_MOODS[e.mood] ? `<img class="jr-pmood" src="${LIMG("mood-" + (e.mood + 1))}" alt="${JR_MOODS[e.mood][1]}" title="${JR_MOODS[e.mood][1]}">` : ""}</header>
+          <ul>${e.g.map((g, k) => { const t = e.tags && JR_TAGS.find((x) => x[0] === e.tags[k]); return `<li><span>${t ? `<img src="${LIMG("sticker-" + t[0])}" alt="">` : ["🌈", "⭐", "🌸"][k] || "✨"}</span>${esc(g)}</li>`; }).join("")}</ul></article>`).join("")}</div></details>` : ""}`;
       const inputs = [0, 1, 2].map((k) => $("#g" + k, area));
       const sun = $("#sun", area), sunt = $("#sunt", area), save = $("#jsave", area), jar = $("#jar", area), jarN = $("#jarN", area);
       let lit = 0;
@@ -672,7 +674,7 @@
       inputs.forEach((i) => i.addEventListener("input", refresh));
       area.querySelectorAll(".jr-tag").forEach((b) => b.addEventListener("click", () => {
         const k = +b.dataset.k, t = JR_TAGS.find((x) => x[0] === b.dataset.t), inp = inputs[k];
-        tags[k] = t[0]; $("#ji" + k, area).textContent = t[1];
+        tags[k] = t[0]; $("#ji" + k, area).innerHTML = `<img src="${LIMG("sticker-" + t[0])}" alt="${t[2]}">`;
         area.querySelectorAll(`.jr-tag[data-k="${k}"]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         if (!inp.value.trim() || t[3].includes(inp.value.trim()) || JR_TAGS.some((x) => x[3].includes(inp.value.trim()))) inp.value = t[3][rnd(t[3].length)];
         sfx.good(); inp.focus(); inp.select(); refresh();
@@ -725,10 +727,11 @@
           <svg class="rd-crystal" id="cry" viewBox="-60 -60 120 120" aria-label="Кристал Мудрості: граней 0 з 6">
             ${[0, 1, 2, 3, 4, 5].map((k) => { const a1 = (k * 60 - 90) * Math.PI / 180, a2 = ((k + 1) * 60 - 90) * Math.PI / 180;
               return `<polygon class="rd-facet" data-k="${k}" points="0,0 ${(52 * Math.cos(a1)).toFixed(1)},${(52 * Math.sin(a1)).toFixed(1)} ${(52 * Math.cos(a2)).toFixed(1)},${(52 * Math.sin(a2)).toFixed(1)}"/>`; }).join("")}
+            <image class="rd-frame" href="${LIMG("riddles-crystal-frame")}" x="-51" y="-58" width="102" height="116"/>
             <polygon class="rd-rim" points="${[0, 1, 2, 3, 4, 5].map((k) => { const a = (k * 60 - 90) * Math.PI / 180; return `${(52 * Math.cos(a)).toFixed(1)},${(52 * Math.sin(a)).toFixed(1)}`; }).join(" ")}"/>
           </svg>
           <div class="rd-stat"><span>Загадка <b id="ri">1</b> / ${items.length}</span><span>✨ <b id="rr">0</b> / ${NEED}</span>
-            <button class="rd-hint" id="rh" type="button" title="Медальйон Луни: прибрати хибну відповідь"><img src="${IMG}heroes/luna.jpg" alt=""> 🔮 <b id="rhn">${hints}</b></button></div>
+            <button class="rd-hint" id="rh" type="button" title="Медальйон Луни: прибрати хибну відповідь"><img src="${LIMG("riddles-luna-medallion")}" alt=""> <b id="rhn">${hints}</b></button></div>
         </div>
         <div class="rd-library" id="lib"></div>`;
       const lib = $("#lib", area), facets = [...area.querySelectorAll(".rd-facet")], cry = $("#cry", area), hb = $("#rh", area);
@@ -737,7 +740,7 @@
         $("#ri", area).textContent = i + 1;
         facets.forEach((f, k) => f.classList.toggle("now", k === i));
         lib.innerHTML = `<div class="rd-scene" style="--bk:${BOOKS[i % BOOKS.length]}">
-            <div class="rd-book talking" aria-hidden="true"><span class="rd-eye"></span><span class="rd-eye"></span><span class="rd-mouth"></span></div>
+            <div class="rd-book talking" aria-hidden="true"><img src="${LIMG("riddles-book-talk")}" alt=""></div>
             <div class="rd-bubble"><p class="question">${esc(q)}</p></div>
           </div>
           <div class="rd-shards">${opts.map((o) => `<button class="rd-shard" type="button"><span>${esc(o)}</span></button>`).join("")}</div>
@@ -758,10 +761,10 @@
             btn.style.setProperty("--fx", (c0.left + c0.width / 2 - a0.left - a0.width / 2) + "px"); btn.style.setProperty("--fy", (c0.top + c0.height / 2 - a0.top - a0.height / 2) + "px");
             btn.classList.add("fly");
             setTimeout(() => { facets[i].classList.add("lit"); cry.classList.remove("glow"); void cry.getBoundingClientRect(); cry.classList.add("glow"); }, 550);
-            book.classList.add("happy");
+            book.classList.add("happy"); $("img", book).src = LIMG("riddles-book-happy");
             rfb.innerHTML = teacherSay("aria", `Розгадано! ${esc(why)}`, "happy", "fb-ok");
           } else {
-            btn.classList.add("wrong"); sfx.soft(); facets[i].classList.add("dark"); book.classList.add("puzzled");
+            btn.classList.add("wrong"); sfx.soft(); facets[i].classList.add("dark"); book.classList.add("puzzled"); $("img", book).src = LIMG("riddles-book-puzzled");
             rfb.innerHTML = teacherSay("aria", `Ця загадка хитра! ${esc(why)}`, "talk", "fb-no");
           }
           cry.setAttribute("aria-label", `Кристал Мудрості: граней ${right} з 6`);
@@ -810,7 +813,7 @@
      обираєш сектор — стрілка повертається туди; правильне почуття вмикає шестерню, перевертає будиночок
      Міста Перевернутих Емоцій назад і Луна радить, що допомагає. 5 із 7 — годинник іде знову. */
   const EG = { joy: "#ffc83d", sad: "#5b9bf0", fear: "#9b7be0", anger: "#ef5b4c", wow: "#3fc8b0", shame: "#f28cb8" };
-  const EG_HOUSES = ["🏠", "🏫", "🏪", "🏡", "⛲", "🏰", "🎡"];
+  const EG_HOUSES = ["house", "school", "shop", "cottage", "fountain", "castle", "wheel"];
   L({
     id: "emotions", guide: "luna", art: "emotion_clock", page: 1, icon: "💗", title: "Великий Емоційний Годинник", teacher: "Луна та Фін", story: "C11",
     skill: "Розуміння почуттів",
@@ -821,23 +824,24 @@
       let i = 0, right = 0, busy = false, angle = 0;
       const pt = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return `${(r * Math.cos(t)).toFixed(1)},${(r * Math.sin(t)).toFixed(1)}`; };
       const sector = (k) => `M0,0 L${pt(k * 60 - 30, R)} A${R},${R} 0 0 1 ${pt(k * 60 + 30, R)} Z`;
-      area.innerHTML = `<div class="eg-city" aria-label="Місто: виправлено будинків 0 з ${items.length}">${items.map((_, k) => `<span class="eg-house" style="--d:${k * 0.15}s">${EG_HOUSES[k]}</span>`).join("")}</div>
+      area.innerHTML = `<div class="eg-city" aria-label="Місто: виправлено будинків 0 з ${items.length}">${items.map((_, k) => `<span class="eg-house" style="--d:${k * 0.15}s"><img src="${LIMG("city-" + EG_HOUSES[k])}" alt=""></span>`).join("")}</div>
         <div class="eg-wrap">
           <div class="eg-clock-box">
             <svg class="eg-clock" id="clk" viewBox="-110 -110 220 220">
               <circle class="eg-rim" r="106"/>
               ${keys.map((k, n) => `<g class="eg-sec" data-k="${k}" role="button" tabindex="0" aria-label="${FEEL[k].split(" ")[1]}" style="--c:${EG[k]}">
-                <path d="${sector(n)}"/><text x="${pt(n * 60, 62).split(",")[0]}" y="${pt(n * 60, 62).split(",")[1]}" dy=".35em">${FEEL[k].split(" ")[0]}</text></g>`).join("")}
+                <path d="${sector(n)}"/>${(() => { const [x, y] = pt(n * 60, 60).split(",").map(Number); return `<image class="eg-feel" href="${LIMG("feel-" + k)}" x="${x - 25}" y="${y - 25}" width="50" height="50"/>`; })()}</g>`).join("")}
               ${Array.from({ length: 12 }, (_, n) => `<line class="eg-tick" x1="0" y1="-98" x2="0" y2="-104" transform="rotate(${n * 30})"/>`).join("")}
-              <g class="eg-hand" id="hand"><path d="M-4,8 L0,-80 L4,8 Z"/><circle r="4" cy="-80"/></g>
+              <image class="eg-rimimg" href="${LIMG("emotion-clock-rim")}" x="-110" y="-140" width="220" height="250"/>
+              <g class="eg-hand" id="hand"><image href="${LIMG("emotion-clock-hand")}" x="-7.5" y="-82" width="15" height="90"/></g>
               <circle class="eg-hub" r="17"/>
               <clipPath id="egHub"><circle r="14"/></clipPath>
               <image href="${artImg("emotion_clock")}" x="-14" y="-14" width="28" height="28" clip-path="url(#egHub)" preserveAspectRatio="xMidYMid slice"/>
             </svg>
-            <div class="eg-gears" aria-hidden="true">${items.map(() => `<span class="eg-gear">⚙️</span>`).join("")}</div>
+            <div class="eg-gears" aria-hidden="true">${items.map(() => `<img class="eg-gear" src="${LIMG("emotion-gear")}" alt="">`).join("")}</div>
           </div>
           <div class="eg-panel">
-            <div class="eg-hud"><span>Подія <b id="ei">1</b> / ${items.length}</span><span>⚙️ <b id="er">0</b> / ${NEED}</span></div>
+            <div class="eg-hud"><span>Подія <b id="ei">1</b> / ${items.length}</span><span><img class="eg-hgear" src="${LIMG("emotion-gear")}" alt=""> <b id="er">0</b> / ${NEED}</span></div>
             <div class="eg-sign" id="sign"></div>
             <div class="eg-legend" id="leg">${keys.map((k) => `<button type="button" class="eg-chip" data-k="${k}" style="--c:${EG[k]}">${FEEL[k]}</button>`).join("")}</div>
             <div id="efb" aria-live="polite"></div><div class="qnext" id="enx"></div>
@@ -909,7 +913,7 @@
     "Ласкаво прошу до Кузні! Почнімо з форми — яку заготовку покладемо на вівтар?",
     "Чудова заготовка! Тепер обери чарівну фарбу — Олівець «ФарбоСвіт» змішає з неї сяйво.",
     "Яку силу подаруємо артефакту? Пам'ятай: Олівець втілює почуття, а не бажання.",
-    "Останній штрих — ім'я! Вигадай своє або кинь чарівний кубик 🎲.",
+    "Останній штрих — ім'я! Вигадай своє або кинь чарівний кубик.",
   ];
   L({
     id: "workshop", guide: "fin", art: "farbosvit", page: 1, icon: "🎨", title: "Майстерня Артефактів", teacher: "Фін і Олівець «ФарбоСвіт»", story: "B06",
@@ -952,12 +956,12 @@
           b.disabled = k > 0 && [f, h, pw].slice(0, k).some((x) => x < 0);
         });
         $("#wsay", area).innerHTML = teacherSay("fin", WF_SAY[step], "talk", "");
-        if (step === 0) panel.innerHTML = `<div class="wf-shapes">${K.SHAPES.map((x, k) => `<button type="button" class="wf-tile" data-k="${k}" aria-pressed="${k === f}"><span>${x.icon}</span>${x.n}</button>`).join("")}</div>`;
+        if (step === 0) panel.innerHTML = `<div class="wf-shapes">${K.SHAPES.map((x, k) => `<button type="button" class="wf-tile" data-k="${k}" aria-pressed="${k === f}"><img src="${LIMG("blank-" + x.k)}" alt="">${x.n}</button>`).join("")}</div>`;
         if (step === 1) panel.innerHTML = `<div class="wf-vials">${K.HUES.map((x, k) => `<button type="button" class="wf-vial" data-k="${k}" style="--hc:${x.hex}" aria-pressed="${k === h}"><i class="wf-flask"><b></b></i><span>${x.label}</span></button>`).join("")}</div>`;
-        if (step === 2) panel.innerHTML = `<div class="wf-powers">${K.POWERS.map((x, k) => `<button type="button" class="wf-rune" data-k="${k}" aria-pressed="${k === pw}"><span class="wf-ri">${WF_POWER_ICO[x.k]}</span><b>${x.label}</b><small>${esc(x.desc.split(/[.—]/)[0])}</small></button>`).join("")}</div>`;
+        if (step === 2) panel.innerHTML = `<div class="wf-powers">${K.POWERS.map((x, k) => `<button type="button" class="wf-rune" data-k="${k}" aria-pressed="${k === pw}"><img class="wf-ri" src="${LIMG("rune-" + x.k)}" alt=""><b>${x.label}</b><small>${esc(x.desc.split(/[.—]/)[0])}</small></button>`).join("")}</div>`;
         if (step === 3) {
           panel.innerHTML = `<label class="ws-label" for="wn">Ім'я артефакту</label>
-            <div class="wf-name"><input id="wn" maxlength="40" autocomplete="off" value="${esc(nameNow())}"><button type="button" class="wf-dice" id="dice" title="Чарівний кубик імен" aria-label="Кинути чарівний кубик імен">🎲</button></div>
+            <div class="wf-name"><input id="wn" maxlength="40" autocomplete="off" value="${esc(nameNow())}"><button type="button" class="wf-dice" id="dice" title="Чарівний кубик імен" aria-label="Кинути чарівний кубик імен"><img src="${LIMG("forge-dice")}" alt=""></button></div>
             <p class="hint">Це ім'я з'явиться на картці у «Моїх скарбах».</p>`;
           const wn = $("#wn", area);
           wn.addEventListener("input", () => { named = true; altar(); });
@@ -1112,12 +1116,12 @@
 
   /* зони школи: кожен урок живе у своїй залі */
   const ZONES = [
-    { icon: "☀️", name: "Академія Радості", desc: "Тут учаться помічати хороше й ділитися радістю — як Краш зі своїм дзвіночком.", c: "var(--crash)", ids: ["joy", "journal"] },
-    { icon: "🌙", name: "Клас мудрості Луни", desc: "Пам'ять і знання казок. Медальйон Луни світиться, коли ти думаєш.", c: "var(--luna)", ids: ["potion", "knowledge"] },
-    { icon: "📚", name: "Бібліотека загадок", desc: "Книги тут розмовляють — і загадують загадки.", c: "var(--magic)", ids: ["riddles"] },
-    { icon: "💗", name: "Лабораторія емоцій", desc: "Вчимося розуміти почуття — свої й чужі.", c: "var(--pink)", ids: ["emotions", "friendship"] },
-    { icon: "🎨", name: "Майстерня творчості", desc: "Олівець «ФарбоСвіт» втілює почуття в кольори й чарівні речі.", c: "var(--mint)", ids: ["workshop"] },
-    { icon: "🏆", name: "Зала випробувань", desc: "Камінь «ДодайСил» і великий іспит «СловоСтріл» — для найсміливіших.", c: "var(--fin)", ids: ["faith", "exam"] },
+    { icon: "☀️", img: "hall-joy", name: "Академія Радості", desc: "Тут учаться помічати хороше й ділитися радістю — як Краш зі своїм дзвіночком.", c: "var(--crash)", ids: ["joy", "journal"] },
+    { icon: "🌙", img: "hall-luna", name: "Клас мудрості Луни", desc: "Пам'ять і знання казок. Медальйон Луни світиться, коли ти думаєш.", c: "var(--luna)", ids: ["potion", "knowledge"] },
+    { icon: "📚", img: "hall-riddles", name: "Бібліотека загадок", desc: "Книги тут розмовляють — і загадують загадки.", c: "var(--magic)", ids: ["riddles"] },
+    { icon: "💗", img: "hall-emotions", name: "Лабораторія емоцій", desc: "Вчимося розуміти почуття — свої й чужі.", c: "var(--pink)", ids: ["emotions", "friendship"] },
+    { icon: "🎨", img: "hall-workshop", name: "Майстерня творчості", desc: "Олівець «ФарбоСвіт» втілює почуття в кольори й чарівні речі.", c: "var(--mint)", ids: ["workshop"] },
+    { icon: "🏆", img: "hall-trials", name: "Зала випробувань", desc: "Камінь «ДодайСил» і великий іспит «СловоСтріл» — для найсміливіших.", c: "var(--fin)", ids: ["faith", "exam"] },
   ];
 
   /* ---------- розділ уроків і диплом на сторінці школи ---------- */
@@ -1134,16 +1138,16 @@
     const lessonCard = (l) => { const b = lessonBanner(l), t = TEACH[l.guide]; return `<a class="card lesson-card${st[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}">
         ${b ? `<div class="lc-pic"><img src="${b}" alt="" loading="lazy"><span class="lc-ico">${l.icon}</span>${t ? `<img class="lc-teacher${t.still ? " still" : ""}" src="${t.talk}" alt="" loading="lazy">` : ""}</div>` : ""}
         <div class="body">${b ? "" : `<div class="lesson-icon">${l.icon}</div>`}<h3>${esc(l.title)}</h3><p>${esc(l.skill)} · ${esc(l.teacher)}</p>
-        <span class="badge">${st[l.id] ? "⭐ Пройдено" : "Почати →"}</span></div></a>`; };
+        <span class="badge">${st[l.id] ? `<img class="lc-star" src="${LIMG("lesson-star")}" alt=""> Пройдено` : "Почати →"}</span></div></a>`; };
     el.innerHTML = `<h2>Зали школи</h2>
       <p class="lead">Школа «ШляхдоМрій» — це шість чарівних зал. У кожній — уроки-ігри. Пройди всі ${LESSONS.length}, збери зірки — і Сова-Всезнайка вручить тобі диплом!</p>
-      <div class="star-row" aria-label="Зібрано зірок: ${n} з ${LESSONS.length}">${LESSONS.map((l) => `<span class="${st[l.id] ? "on" : ""}" title="${esc(l.title)}">⭐</span>`).join("")} <b>${n} / ${LESSONS.length}</b></div>
+      <div class="star-row" aria-label="Зібрано зірок: ${n} з ${LESSONS.length}">${LESSONS.map((l) => `<img class="${st[l.id] ? "on" : ""}" src="${LIMG(st[l.id] ? "lesson-star" : "lesson-star-empty")}" alt="" title="${esc(l.title)}">`).join("")} <b>${n} / ${LESSONS.length}</b></div>
       <div class="zones">${ZONES.map((z) => {
         const ls = z.ids.map((id) => LESSONS.find((l) => l.id === id)).filter(Boolean);
         const k = ls.filter((l) => st[l.id]).length;
         return `<section class="zone${k === ls.length ? " complete" : ""}" style="--zc:${z.c}">
-          <header class="zone-head"><span class="zone-ico">${z.icon}</span><div><h3>${esc(z.name)}</h3><p>${esc(z.desc)}</p></div>
-            <span class="zone-count">${k === ls.length ? "✓ " : ""}${k} / ${ls.length} ⭐</span></header>
+          <header class="zone-head"><img class="zone-ico" src="${LIMG(z.img)}" alt=""><div><h3>${esc(z.name)}</h3><p>${esc(z.desc)}</p></div>
+            <span class="zone-count">${k === ls.length ? "✓ " : ""}${k} / ${ls.length} <img src="${LIMG("lesson-star")}" alt="зірок"></span></header>
           <div class="grid lessons-grid">${ls.map(lessonCard).join("")}</div></section>`; }).join("")}</div>
       <div id="diploma" class="diploma-wrap">${all ? `
         <div class="diploma-intro no-print">
