@@ -202,7 +202,7 @@
     const all = n === SECRETS.length;
     celebrate(s.icon, "Нова знахідка!", s.name, s.msg,
       all ? "🎉 Усі знахідки зібрано! Таємниць СилаВолії від тебе більше не сховати." : `+1 ⭐ · знахідок ${n} з ${SECRETS.length}`,
-      ["treasures.html#secrets", "До колекції"]);
+      ["treasures.html#secrets", "До колекції"], `assets/img/secrets/${s.id}.webp`, all);
     checkBadges();
   }
 
@@ -963,11 +963,12 @@
   };
 
   /* спільне вікно-нагорода (секрети, печатки) */
-  function celebrate(icon, kicker, title, msg, count, link) {
+  function celebrate(icon, kicker, title, msg, count, link, img, grand) {
     let dlg = document.getElementById("secretDlg");
     if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "secretDlg"; dlg.className = "secret-dlg"; document.body.append(dlg); }
+    dlg.classList.toggle("sd-find", !!img); dlg.classList.toggle("sd-grand", !!grand);
     dlg.innerHTML = `<form method="dialog" class="body">
-      <div class="secret-big">${icon}</div><p class="kicker">${esc(kicker)}</p><h2>${esc(title)}</h2><p>${esc(msg)}</p>
+      ${img ? `<div class="secret-big sd-pic"><span class="sd-rays" aria-hidden="true"></span><img src="${img}" alt=""></div>` : `<div class="secret-big">${icon}</div>`}<p class="kicker">${esc(kicker)}</p><h2>${esc(title)}</h2><p>${esc(msg)}</p>
       <p class="secret-count">${esc(count)}</p>
       <div class="chips" style="justify-content:center;gap:10px">${link ? `<a class="btn gold" href="${link[0]}">${esc(link[1])}</a>` : ""}<button class="btn ${link ? "ghost" : "gold"}" value="close">${link ? "Шукати далі" : "Чудово!"}</button></div>
     </form>`;
