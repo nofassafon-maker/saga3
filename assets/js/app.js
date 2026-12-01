@@ -416,7 +416,7 @@
         <section class="section wrap" id="secrets"><h2>Секрети СилаВолії · ${p.secrets} з ${SECRETS.length}</h2>
           <p class="lead">На сторінках сайту сховано ${SECRETS.length} чарівних знахідок. Вони маленькі й ледь помітні — придивляйся до кутків, неба і заголовків.</p>
           <div class="grid collection">${SECRETS.map((s) => found[s.id]
-            ? `<div class="card got"><div class="body"><div class="secret-big">${s.icon}</div><h3>${esc(s.name)}</h3><p>${esc(s.msg)}</p><span class="chip">знайдено: ${PAGE_NAMES[s.page]}</span></div></div>`
+            ? `<div class="card got secret-got sec-${s.id}"><div class="body"><div class="secret-big"><img src="assets/img/secrets/${s.id}.webp" alt="${esc(s.name)}" loading="lazy"></div><h3>${esc(s.name)}</h3><p>${esc(s.msg)}</p><span class="chip">знайдено: ${PAGE_NAMES[s.page]}</span></div></div>`
             : `<div class="card unknown"><div class="body"><div class="secret-big">?</div><h3>Ще не знайдено</h3><p>Підказка: ${esc(s.hint)}.</p></div></div>`).join("")}</div>
         </section>
 
@@ -618,7 +618,7 @@
             <p class="kicker">Секрет</p>
             <h2>Щось заховано у світі…</h2>
             <p>На сторінках СилаВолії сховано ${SECRETS.length} чарівних знахідок. Придивляйся до дрібниць — і збирай колекцію!</p>
-            <div class="secret-row">${SECRETS.map((s) => `<span class="${found[s.id] ? "on" : ""}" title="${found[s.id] ? esc(s.name) : "Ще не знайдено"}">${found[s.id] ? s.icon : "?"}</span>`).join("")}</div>
+            <div class="secret-row">${SECRETS.map((s) => `<span class="${found[s.id] ? "on" : ""}" title="${found[s.id] ? esc(s.name) : "Ще не знайдено"}">${found[s.id] ? `<img src="assets/img/secrets/${s.id}.webp" alt="">` : "?"}</span>`).join("")}</div>
             <p><a class="btn gold" href="treasures.html#secrets">Моя колекція · ${Object.keys(found).length} / ${SECRETS.length}</a></p>
           </div>
         </div>
