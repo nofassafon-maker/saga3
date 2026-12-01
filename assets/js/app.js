@@ -116,6 +116,9 @@
   if (D.shop) NAV.push(["shop.html", "Крамниця"]);
   /* нижнє меню на телефоні: 5 головних розділів */
   const TABS = [["index.html", "🏠", "Головна"], ["world.html", "🗺️", "Світ"], ["heroes.html", "🐉", "Герої"], ["library.html", "📚", "Пригоди"], ["school.html", "🏰", "Школа"]];
+  /* стилізовані значки меню (Пригоди Фіна/меню): a — спокійний, b — вибраний, c — оживлення (грає один раз на відкритій сторінці) */
+  const NAV_ICO = { "index.html": "home", "world.html": "world", "heroes.html": "heroes", "library.html": "stories", "school.html": "school", "treasures.html": "treasures", "shop.html": "shop" };
+  const navIco = (h, on) => NAV_ICO[h] ? `<img class="nav-ico" src="assets/img/nav/nav-${NAV_ICO[h]}-${on ? "b" : "a"}.webp" data-k="${NAV_ICO[h]}" alt="" width="32" height="32">` : "";
   function chrome(page) {
     let here = location.pathname.split("/").pop() || "index.html";
     if (here === "lesson.html") here = "school.html";        // урок — частина Школи
@@ -125,18 +128,24 @@
     top.className = "top";
     top.innerHTML = `<div class="wrap">
       <a class="brand" href="index.html"><img src="assets/img/logo.png" alt=""><span>${esc(C.world.name)}</span></a>
-      <nav class="nav" aria-label="Розділи">${NAV.map(([h, t]) => `<a href="${h}"${cur(h)}>${t}${h === "treasures.html" ? ` <small class="sc" title="Зібрано ${n} з ${nMax} зірок">⭐<span data-sc>${n}</span>/${nMax}</small>` : ""}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Розділи">${NAV.map(([h, t]) => `<a href="${h}"${cur(h)}>${navIco(h, h === here)}${t}${h === "treasures.html" ? ` <small class="sc" title="Зібрано ${n} з ${nMax} зірок">⭐<span data-sc>${n}</span>/${nMax}</small>` : ""}</a>`).join("")}</nav>
       <div class="top-mini">
-        <a href="treasures.html" aria-label="Мої скарби: зібрано зірок ${n} з ${nMax}"${cur("treasures.html")}>⭐ <small><span data-sc>${n}</span>/${nMax}</small></a>
-        ${D.shop ? `<a href="shop.html" aria-label="Крамниця"${cur("shop.html")}>🛒</a>` : ""}
+        <a href="treasures.html" aria-label="Мої скарби: зібрано зірок ${n} з ${nMax}"${cur("treasures.html")}>${navIco("treasures.html", here === "treasures.html")}<small><span data-sc>${n}</span>/${nMax}</small></a>
+        ${D.shop ? `<a href="shop.html" aria-label="Крамниця"${cur("shop.html")}>${navIco("shop.html", here === "shop.html")}</a>` : ""}
       </div>
     </div>`;
     document.body.prepend(top);
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
     tabs.setAttribute("aria-label", "Головні розділи");
-    tabs.innerHTML = TABS.map(([h, i, t]) => `<a href="${h}"${cur(h)}><span>${i}</span>${t}</a>`).join("");
+    tabs.innerHTML = TABS.map(([h, i, t]) => `<a href="${h}"${cur(h)}><span>${navIco(h, h === here)}</span>${t}</a>`).join("");
     document.body.append(tabs);
+    // значок відкритої сторінки оживає один раз
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll('[aria-current="page"] .nav-ico').forEach((im) => {
+        const pre = new Image(); pre.onload = () => { im.src = pre.src; }; pre.src = `assets/img/nav/nav-${im.dataset.k}-c.webp`;
+      });
+    }
     const foot = document.createElement("footer");
     foot.className = "foot";
     foot.innerHTML = `<div class="wrap">${esc(C.world.tagline)}<br>© ${new Date().getFullYear()} ${esc(C.world.name)}</div>`;
@@ -1462,7 +1471,7 @@
             <div class="cd-chips"><span>Форма: ${esc(c._s.n)}</span><span>${esc(c._h.label)}</span><span>Сила: ${esc(c.power)}</span></div>
             <p class="cd-desc">${esc(c.desc)}</p>
             <div class="cd-actions">
-              ${c.painted ? `<button class="btn ghost" type="button" id="cdClear">↺ Повернути значок</button>` : `<button class="btn gold" type="button" id="cdGen">🪄 Намалювати ілюстрацію</button>`}
+              ${c.painted ? "" : `<button class="btn gold" type="button" id="cdGen">🪄 Намалювати ілюстрацію</button>`}
             </div>
             <p class="cd-status" id="cdStatus" aria-live="polite"></p></div>
         </div>
@@ -1487,7 +1496,7 @@
         setTimeout(() => box.classList.remove("painting"), 900);
         const a = list(); if (a[i]) { a[i] = { ...a[i], painted: true }; delete a[i].image; save(a); }
         status("Готово! Ілюстрація тепер у картці ✨", "ok");
-        gen.outerHTML = `<button class="btn ghost" type="button" id="cdClear">↺ Повернути значок</button>`;
+        gen.remove();
         bindClear(); onChange && onChange();
       });
       const bindClear = () => { const clr = $d("cdClear"); if (clr) clr.addEventListener("click", () => { const a = list(); if (a[i]) { delete a[i].painted; delete a[i].image; save(a); } onChange && onChange(); open(i, onChange); }); };
