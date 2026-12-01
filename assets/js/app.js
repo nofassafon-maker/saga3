@@ -345,12 +345,20 @@
       main.innerHTML = `
         <section class="section wrap" id="stars"><p class="kicker">Скарби</p><h1>Мої скарби</h1>
           <p class="lead">Тут збирається все, що ти здобуваєш у СилаВолії: зірки, значки, картки героїв і друзів, артефакти та секрети. Усе зберігається лише в цьому браузері — без реєстрації.</p>
-          <div class="star-total card"><div class="body">
-            <div class="st-big">⭐ ${p.total}<small> / ${p.totalMax}</small></div><div class="st-text"><b>Зірки СилаВолії: зібрано ${p.total} з ${p.totalMax}</b>
+          ${(() => { const pct = p.totalMax ? p.total / p.totalMax * 100 : 0;
+            const RANKS = [[0, "Перша іскорка"], [10, "Зоряний учень"], [30, "Ловець сузір'їв"], [60, "Хранитель зорепаду"], [90, "Повне небо СилаВолії"]];
+            const ri = RANKS.reduce((k, r, i) => (pct >= r[0] ? i : k), 0), nx = RANKS[ri + 1];
+            const need = nx ? Math.ceil(nx[0] / 100 * p.totalMax) - p.total : 0;
+            const SRC = [["read", p.readMax, "казок", "library.html"], ["quiz", p.quizMax, "завдань", "library.html"], ["stamp", p.stampsMax, "печаток", "world.html"], ["lesson", p.lessonsMax, "уроків", "school.html#lessons"], ["secret", p.secretsMax, "секретів", "#secrets"]];
+            return `<div class="star-total card st-sky"><span class="sky-dots" aria-hidden="true"></span><div class="body">
+            <div class="st-orb"><img src="assets/img/secrets/star.webp" alt=""><span class="st-big">${p.total}<small>/ ${p.totalMax}</small></span></div>
+            <div class="st-text"><span class="st-rank">🏅 ${RANKS[ri][1]}</span><b>Зірки СилаВолії: зібрано ${p.total} з ${p.totalMax}</b>
               <p>Кожна прочитана казка, виконане завдання, печатка місця, урок і знахідка дають зірку.</p>
-              <div class="collect-progress" role="img" aria-label="Зібрано ${p.total} з ${p.totalMax} зірок"><i style="width:${p.totalMax ? p.total / p.totalMax * 100 : 0}%"></i></div>
-              <p class="st-break">📜 ${p.readMax} казок · 🦉 ${p.quizMax} завдань · 🧭 ${p.stampsMax} печаток · 🎓 ${p.lessonsMax} уроків · ✨ ${p.secretsMax} секретів</p></div>
-          </div></div>
+              <div class="st-path" role="img" aria-label="Зібрано ${p.total} з ${p.totalMax} зірок"><i style="width:${pct}%"></i>
+                ${RANKS.slice(1).map((r) => `<span class="st-mile${pct >= r[0] ? " on" : ""}" style="left:${r[0]}%" title="${esc(r[1])}">★</span>`).join("")}</div>
+              <p class="st-next">${nx ? `До звання «${esc(nx[1])}» — ще ${need} ⭐` : "Усі зорі зібрано — небо сяє! 🌌"}</p>
+              <div class="st-chips">${SRC.map(([k, m, t, h]) => `<a class="st-chip" href="${h}"><img src="assets/img/badges/stat-${k}.webp" alt=""><span><b>${m}</b> ${t}</span></a>`).join("")}</div></div>
+          </div></div>`; })()}
           <div class="grid stat-grid">
             <a class="card stat st-read" href="library.html"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-read.webp" alt=""></span><b>${p.read} / ${p.readMax}</b><small>казок прочитано</small>${bar(p.read, p.readMax)}</div></a>
             <a class="card stat st-quiz" href="library.html"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-quiz.webp" alt=""></span><b>${p.quiz} / ${p.quizMax}</b><small>завдань після казок</small>${bar(p.quiz, p.quizMax)}</div></a>
