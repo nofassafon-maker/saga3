@@ -607,8 +607,12 @@
         <p class="kicker">Магія</p>
         <h2>Спробуй магію сам</h2>
         <p class="lead">Уроки школи «ШляхдоМрій» — це міні-ігри. За кожен пройдений урок — зірка. Зібрано: <b>${L.filter((l) => stars[l.id]).length} з ${L.length}</b> ⭐</p>
-        <div class="grid">${L.slice(0, 3).map((l) => `<a class="card magic-card${stars[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}"><div class="body">
-          <div class="magic-ico">${l.icon}</div><h3>${esc(l.title)}</h3><p>${esc(l.teacher)}</p></div></a>`).join("")}</div>
+        <div class="grid magic-grid">${(() => { const SL = window.SVLessons, todo = L.filter((l) => !stars[l.id]); return (todo.length >= 3 ? todo : L).slice(0, 3).map((l) => {
+          const ban = SL.lessonBanner(l), t = SL.TEACH[l.guide];
+          return `<a class="card magic-card${stars[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}">
+          <div class="mc-pic">${ban ? `<img class="mc-ban" src="${ban}" alt="" loading="lazy">` : ""}${t ? `<img class="mc-teacher" src="${t.talk}" alt="" loading="lazy">` : ""}<span class="mc-skill">${esc(l.skill)}</span></div>
+          <div class="body"><div class="magic-ico"><img src="${SL.lessonArt(l)}" alt="" loading="lazy"></div><h3>${esc(l.title)}</h3><p>${esc(l.teacher)}</p>
+            <span class="mc-go">${stars[l.id] ? "⭐ Пройдено · ще раз" : "Грати ▶"}</span></div></a>`; }).join(""); })()}</div>
         <p style="margin-top:18px"><a class="btn ghost" href="school.html#lessons">Усі уроки →</a></p>
       </section>` : ""}
 

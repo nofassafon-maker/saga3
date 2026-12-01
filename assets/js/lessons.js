@@ -1166,5 +1166,9 @@
     if (pr) pr.addEventListener("click", () => { document.body.classList.add("print-diploma"); window.print(); setTimeout(() => document.body.classList.remove("print-diploma"), 500); });
   }
 
-  window.SVLessons = { LESSONS, schoolSection };
+  /* стилізований значок кожного уроку (для карток на головній) */
+  const LESSON_ART = { joy: "joy-sun", potion: "potion-ready", friendship: "sticker-people", faith: "faith-gem-on", knowledge: "knowledge-key",
+    exam: "hall-trials", journal: "journal-jar", riddles: "riddles-book-talk", emotions: "feel-joy", workshop: "hall-workshop" };
+  const lessonArt = (l) => LIMG(LESSON_ART[l.id] || "lesson-star");
+  window.SVLessons = { LESSONS, schoolSection, lessonBanner, lessonArt, TEACH };
 })();
