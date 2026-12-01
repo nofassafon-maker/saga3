@@ -1724,3 +1724,5 @@ img.zone-ico { padding: 0; background: none; object-fit: contain; width: 64px; h
 .zone .magic-grid .magic-card.done { background: linear-gradient(180deg, #fffdf6, #fff6dc); box-shadow: 0 0 0 3px #e6c77e, 0 6px 16px rgba(60, 30, 90, .1); }
 .zone .magic-grid .magic-card h3 { font-size: 1.2rem; line-height: 1.2; }
 .mc-go .lc-star { width: 16px; height: 16px; vertical-align: -3px; }
+.magic-grid .magic-ico { display: block; overflow: hidden; }
+.magic-grid .magic-ico img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
