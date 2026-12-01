@@ -1726,3 +1726,50 @@ img.zone-ico { padding: 0; background: none; object-fit: contain; width: 64px; h
 .mc-go .lc-star { width: 16px; height: 16px; vertical-align: -3px; }
 .magic-grid .magic-ico { display: block; overflow: hidden; }
 .magic-grid .magic-ico img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+
+/* ---------- Скарби: картки статистики й магічні значки-медалі ---------- */
+.stat-grid .stat { --sc: #a88fd8; position: relative; overflow: hidden; background: linear-gradient(180deg, #fff, #fffaf3); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc) 35%, transparent), var(--shadow); transition: transform .2s, box-shadow .2s; text-decoration: none; }
+.stat-grid .stat:hover { transform: translateY(-4px); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc) 70%, transparent), 0 16px 30px rgba(60, 30, 90, .15); }
+.stat-grid .stat::before { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--sc) 30%, transparent), transparent 70%); pointer-events: none; }
+.st-read { --sc: #e98bb0; } .st-quiz { --sc: #c49a5c; } .st-stamp { --sc: #5fb3a0; } .st-lesson { --sc: #8f78d6; } .st-secret { --sc: #f0b838; }
+.stat .st-ico { position: relative; width: 58px; height: 58px; margin-bottom: 6px; border-radius: 50%; display: grid; place-items: center; font-size: 0;
+  background: radial-gradient(circle at 40% 35%, #fff, color-mix(in srgb, var(--sc) 25%, #fff) 75%); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc) 55%, #fff), 0 6px 12px rgba(60, 30, 90, .15); }
+.stat .st-ico img { width: 46px; height: 46px; object-fit: contain; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.stat .st-ico img.round { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; }
+.stat:hover .st-ico img { transform: rotate(-8deg) scale(1.12); }
+.stat b { font-family: var(--font-deco, "Pangolin"), var(--font-body); font-size: 1.6rem; }
+.stat .collect-progress { background: color-mix(in srgb, var(--sc) 18%, #fff); }
+.stat .collect-progress i { background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 70%, #fff), var(--sc)); }
+
+.badge-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.mbadge { position: relative; padding: 18px 12px 14px; gap: 5px; background: linear-gradient(180deg, #f5f0fb, #efe8f8); border: 0; box-shadow: inset 0 0 0 2px rgba(168, 143, 216, .25); }
+.mbadge .mb-medal { position: relative; width: 84px; height: 96px; margin-bottom: 4px; display: grid; justify-items: center; align-content: start; }
+/* стрічки медалі */
+.mbadge .mb-medal::before, .mbadge .mb-medal::after { content: ""; position: absolute; top: 52px; width: 22px; height: 40px; background: #c7bddc; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.mbadge .mb-medal::before { left: 18px; transform: rotate(16deg); } .mbadge .mb-medal::after { right: 18px; transform: rotate(-16deg); }
+.mbadge .mb-ico { position: relative; z-index: 1; width: 72px; height: 72px; font-size: 2rem; border: 0; opacity: 1; filter: grayscale(1) opacity(.45);
+  background: radial-gradient(circle at 40% 35%, #fff, #e6e0ee 70%); box-shadow: 0 0 0 4px #d6cfe4, 0 0 0 6px #fff, inset 0 -4px 8px rgba(80, 60, 120, .12); }
+.mb-lock { position: absolute; z-index: 2; right: 2px; top: 46px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .85rem; background: #fff; box-shadow: 0 2px 6px rgba(60, 30, 90, .2); }
+.mbadge b { font-family: var(--font-deco, "Pangolin"), var(--font-body); font-size: 1.05rem; }
+.mb-prog { width: 80%; height: 7px; margin-top: 4px; border-radius: 999px; background: #e3dbf1; overflow: hidden; }
+.mb-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #c9b6f2, #8f78d6); }
+.mb-num { font: 800 .75rem var(--font-body); color: #8f78d6; }
+/* здобута медаль */
+.mbadge.on { background: radial-gradient(120% 70% at 50% 0%, #fff3cf 0%, #fffaf0 55%, #fff 100%); box-shadow: 0 0 0 2px #e6c77e, 0 10px 22px rgba(160, 110, 30, .18); }
+.mbadge.on .mb-medal::before, .mbadge.on .mb-medal::after { background: linear-gradient(180deg, #a88fd8, #7b5cff); }
+.mbadge.on .mb-medal::after { background: linear-gradient(180deg, #f3a9b9, #e86a92); }
+.mbadge.on .mb-ico { filter: none; overflow: hidden; background: radial-gradient(circle at 40% 35%, #fffbe8, #ffd56b 75%); animation: pop .5s ease-out;
+  box-shadow: 0 0 0 4px #e6b84a, 0 0 0 7px #fff3c4, 0 0 0 8px #d8a23a, 0 6px 16px rgba(160, 110, 30, .35), inset 0 -5px 10px rgba(160, 100, 0, .25); }
+.mbadge.on .mb-ico::after { content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .75) 50%, transparent 60%); transform: translateX(-100%); animation: mbShine 3.6s ease-in-out infinite; }
+@keyframes mbShine { 0%, 55% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+.mbadge.on:hover .mb-ico { transform: rotate(-6deg) scale(1.06); transition: transform .3s; }
+.mb-done { margin-top: 4px; padding: 3px 12px; border-radius: 999px; font: 800 .75rem var(--font-body); color: #6a4a10; background: linear-gradient(90deg, #f6d27a, #ffe9a8, #f6d27a); box-shadow: 0 2px 0 #d8b46a; }
+.mb-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@media (prefers-reduced-motion: reduce) { .mbadge.on .mb-ico::after { animation: none; } }
+
+/* Скарби: картинки-медальйони замість емодзі */
+.mbadge .mb-ico:has(img) { background: #fff; }
+.mb-ico img, .bt-ico img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.mbadge:not(.on) .mb-ico:has(img) { filter: grayscale(1) opacity(.5) contrast(.9); }
+.bt-ico:has(img) { overflow: hidden; box-shadow: 0 0 0 3px #e6b84a; }
+.stat .st-ico img { width: 50px; height: 50px; }

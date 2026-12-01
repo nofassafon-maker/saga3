@@ -232,19 +232,20 @@
   const unlockedBy = (v, read) => [...appearsIn(v)].find((id) => read[id]);
   const firstReadable = (v) => [...appearsIn(v)].map(story).find((s) => s && readable(s));
 
+  const BIMG = (id) => `assets/img/badges/badge-${id}.webp`;
   const BADGES = [
-    { id: "reader1", icon: "📖", name: "Перша казка", desc: "Прочитай першу казку до кінця", ok: (p) => p.read >= 1 },
-    { id: "reader10", icon: "📚", name: "Книголюб", desc: "Прочитай 10 казок", ok: (p) => p.read >= 10 },
-    { id: "readerAll", icon: "🏛️", name: "Хранитель бібліотеки", desc: "Прочитай усі казки", ok: (p) => p.read >= p.readMax },
-    { id: "quiz5", icon: "🦉", name: "Мудрий читач", desc: "Виконай 5 завдань після казок", ok: (p) => p.quiz >= 5 },
-    { id: "stamp1", icon: "🧭", name: "Перший крок", desc: "Знайди першу печатку місця на карті", ok: (p) => p.stamps >= 1 },
-    { id: "stamp8", icon: "🎒", name: "Мандрівник", desc: "Збери 8 печаток місць", ok: (p) => p.stamps >= 8 },
-    { id: "stampAll", icon: "🗺️", name: "Дослідник СилаВолії", desc: "Збери печатки всіх місць", ok: (p) => p.stamps >= p.stampsMax },
-    { id: "lesson1", icon: "🎓", name: "Учень школи", desc: "Пройди перший урок у школі «ШляхдоМрій»", ok: (p) => p.lessons >= 1 },
-    { id: "lessonAll", icon: "📜", name: "Випускник", desc: "Пройди всі уроки школи", ok: (p) => p.lessons >= p.lessonsMax },
-    { id: "secret1", icon: "🔍", name: "Шукач секретів", desc: "Знайди першу заховану знахідку", ok: (p) => p.secrets >= 1 },
-    { id: "secretAll", icon: "💎", name: "Мисливець за таємницями", desc: "Знайди всі заховані знахідки", ok: (p) => p.secrets >= p.secretsMax },
-    { id: "trio", icon: "🌈", name: "Серце, Світло і Розум", desc: "Прочитай казку, пройди урок і знайди печатку місця", ok: (p) => p.read && p.lessons && p.stamps },
+    { id: "reader1", pr: (p) => [p.read, 1], icon: "📖", name: "Перша казка", desc: "Прочитай першу казку до кінця", ok: (p) => p.read >= 1 },
+    { id: "reader10", pr: (p) => [p.read, 10], icon: "📚", name: "Книголюб", desc: "Прочитай 10 казок", ok: (p) => p.read >= 10 },
+    { id: "readerAll", pr: (p) => [p.read, p.readMax], icon: "🏛️", name: "Хранитель бібліотеки", desc: "Прочитай усі казки", ok: (p) => p.read >= p.readMax },
+    { id: "quiz5", pr: (p) => [p.quiz, 5], icon: "🦉", name: "Мудрий читач", desc: "Виконай 5 завдань після казок", ok: (p) => p.quiz >= 5 },
+    { id: "stamp1", pr: (p) => [p.stamps, 1], icon: "🧭", name: "Перший крок", desc: "Знайди першу печатку місця на карті", ok: (p) => p.stamps >= 1 },
+    { id: "stamp8", pr: (p) => [p.stamps, 8], icon: "🎒", name: "Мандрівник", desc: "Збери 8 печаток місць", ok: (p) => p.stamps >= 8 },
+    { id: "stampAll", pr: (p) => [p.stamps, p.stampsMax], icon: "🗺️", name: "Дослідник СилаВолії", desc: "Збери печатки всіх місць", ok: (p) => p.stamps >= p.stampsMax },
+    { id: "lesson1", pr: (p) => [p.lessons, 1], icon: "🎓", name: "Учень школи", desc: "Пройди перший урок у школі «ШляхдоМрій»", ok: (p) => p.lessons >= 1 },
+    { id: "lessonAll", pr: (p) => [p.lessons, p.lessonsMax], icon: "📜", name: "Випускник", desc: "Пройди всі уроки школи", ok: (p) => p.lessons >= p.lessonsMax },
+    { id: "secret1", pr: (p) => [p.secrets, 1], icon: "🔍", name: "Шукач секретів", desc: "Знайди першу заховану знахідку", ok: (p) => p.secrets >= 1 },
+    { id: "secretAll", pr: (p) => [p.secrets, p.secretsMax], icon: "💎", name: "Мисливець за таємницями", desc: "Знайди всі заховані знахідки", ok: (p) => p.secrets >= p.secretsMax },
+    { id: "trio", pr: (p) => [(p.read ? 1 : 0) + (p.lessons ? 1 : 0) + (p.stamps ? 1 : 0), 3], icon: "🌈", name: "Серце, Світло і Розум", desc: "Прочитай казку, пройди урок і знайди печатку місця", ok: (p) => p.read && p.lessons && p.stamps },
   ];
   const earned = (p = progress()) => BADGES.filter((b) => b.ok(p));
 
@@ -313,7 +314,7 @@
     t.className = "badge-toast";
     t.href = "treasures.html#badges";
     t.setAttribute("role", "status");
-    t.innerHTML = `<span class="bt-ico">${b.icon}</span><span><small>Новий значок!</small><b>${esc(b.name)}</b></span>`;
+    t.innerHTML = `<span class="bt-ico"><img src="${BIMG(b.id)}" alt=""></span><span><small>Новий значок!</small><b>${esc(b.name)}</b></span>`;
     document.body.append(t);
     requestAnimationFrame(() => t.classList.add("in"));
     burst({ emojis: [b.icon, "⭐"], confetti: true, count: 46, y: 0.85 });
@@ -351,11 +352,11 @@
               <p class="st-break">📜 ${p.readMax} казок · 🦉 ${p.quizMax} завдань · 🧭 ${p.stampsMax} печаток · 🎓 ${p.lessonsMax} уроків · ✨ ${p.secretsMax} секретів</p></div>
           </div></div>
           <div class="grid stat-grid">
-            <a class="card stat" href="library.html"><div class="body"><span>📜</span><b>${p.read} / ${p.readMax}</b><small>казок прочитано</small>${bar(p.read, p.readMax)}</div></a>
-            <a class="card stat" href="library.html"><div class="body"><span>🦉</span><b>${p.quiz} / ${p.quizMax}</b><small>завдань після казок</small>${bar(p.quiz, p.quizMax)}</div></a>
-            <a class="card stat" href="world.html"><div class="body"><span>🧭</span><b>${p.stamps} / ${p.stampsMax}</b><small>печаток місць</small>${bar(p.stamps, p.stampsMax)}</div></a>
-            <a class="card stat" href="school.html#lessons"><div class="body"><span>🎓</span><b>${p.lessons} / ${p.lessonsMax}</b><small>уроків пройдено</small>${bar(p.lessons, p.lessonsMax)}</div></a>
-            <a class="card stat" href="#secrets"><div class="body"><span>✨</span><b>${p.secrets} / ${p.secretsMax}</b><small>секретів знайдено</small>${bar(p.secrets, p.secretsMax)}</div></a>
+            <a class="card stat st-read" href="library.html"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-read.webp" alt=""></span><b>${p.read} / ${p.readMax}</b><small>казок прочитано</small>${bar(p.read, p.readMax)}</div></a>
+            <a class="card stat st-quiz" href="library.html"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-quiz.webp" alt=""></span><b>${p.quiz} / ${p.quizMax}</b><small>завдань після казок</small>${bar(p.quiz, p.quizMax)}</div></a>
+            <a class="card stat st-stamp" href="world.html"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-stamp.webp" alt=""></span><b>${p.stamps} / ${p.stampsMax}</b><small>печаток місць</small>${bar(p.stamps, p.stampsMax)}</div></a>
+            <a class="card stat st-lesson" href="school.html#lessons"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-lesson.webp" alt=""></span><b>${p.lessons} / ${p.lessonsMax}</b><small>уроків пройдено</small>${bar(p.lessons, p.lessonsMax)}</div></a>
+            <a class="card stat st-secret" href="#secrets"><div class="body"><span class="st-ico"><img src="assets/img/badges/stat-secret.webp" alt=""></span><b>${p.secrets} / ${p.secretsMax}</b><small>секретів знайдено</small>${bar(p.secrets, p.secretsMax)}</div></a>
           </div>
         </section>
 
@@ -366,8 +367,10 @@
         ])}
 
         <section class="section wrap" id="badges"><h2>Магічні значки · ${got.size} з ${BADGES.length}</h2>
-          <div class="badge-grid">${BADGES.map((b) => `<div class="mbadge${got.has(b.id) ? " on" : ""}" title="${esc(b.desc)}">
-            <span class="mb-ico">${got.has(b.id) ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>
+          <div class="badge-grid">${BADGES.map((b) => { const on = got.has(b.id), [c, m] = b.pr(p), f = Math.min(c, m);
+            return `<div class="mbadge${on ? " on" : ""}" title="${esc(b.desc)}">
+            <span class="mb-medal"><span class="mb-ico"><img src="${BIMG(b.id)}" alt="" loading="lazy"></span>${on ? "" : `<i class="mb-lock" aria-hidden="true">🔒</i>`}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>
+            ${on ? `<span class="mb-done">Здобуто!</span>` : `<span class="mb-prog" role="img" aria-label="Прогрес ${f} з ${m}"><i style="width:${m ? f / m * 100 : 0}%"></i></span><span class="mb-num">${f} / ${m}</span>`}</div>`; }).join("")}</div>
           ${p.lessons >= p.lessonsMax ? `<p style="margin-top:16px"><a class="btn gold" href="school.html#lessons">🎓 Мій диплом школи «ШляхдоМрій»</a></p>` : ""}
         </section>
 
