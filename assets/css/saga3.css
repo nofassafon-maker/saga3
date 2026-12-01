@@ -1717,3 +1717,10 @@ img.zone-ico { padding: 0; background: none; object-fit: contain; width: 64px; h
 .magic-card:hover .mc-go { transform: translateY(6px) scale(1.05); }
 .magic-card.done .mc-go { background: #f4edff; color: var(--magic); box-shadow: 0 3px 0 #d9ccf3; }
 .magic-grid .magic-card .body > .mc-go { margin-bottom: 8px; }
+
+/* ---------- Школа: картки уроків у залах — як на головній ---------- */
+.zone .magic-grid .magic-card { border: 0; box-shadow: 0 0 0 2px rgba(216, 180, 106, .45), 0 6px 16px rgba(60, 30, 90, .08); }
+.zone .magic-grid .magic-card:hover { box-shadow: 0 0 0 3px #e6c77e, 0 18px 34px rgba(60, 30, 90, .18); }
+.zone .magic-grid .magic-card.done { background: linear-gradient(180deg, #fffdf6, #fff6dc); box-shadow: 0 0 0 3px #e6c77e, 0 6px 16px rgba(60, 30, 90, .1); }
+.zone .magic-grid .magic-card h3 { font-size: 1.2rem; line-height: 1.2; }
+.mc-go .lc-star { width: 16px; height: 16px; vertical-align: -3px; }

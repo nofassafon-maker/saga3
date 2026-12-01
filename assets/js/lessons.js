@@ -1135,10 +1135,10 @@
       if (!d) { d = new Date().toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" }); store.set("gradDate", d); }
       return d;
     };
-    const lessonCard = (l) => { const b = lessonBanner(l), t = TEACH[l.guide]; return `<a class="card lesson-card${st[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}">
-        ${b ? `<div class="lc-pic"><img src="${b}" alt="" loading="lazy"><span class="lc-ico">${l.icon}</span>${t ? `<img class="lc-teacher${t.still ? " still" : ""}" src="${t.talk}" alt="" loading="lazy">` : ""}</div>` : ""}
-        <div class="body">${b ? "" : `<div class="lesson-icon">${l.icon}</div>`}<h3>${esc(l.title)}</h3><p>${esc(l.skill)} · ${esc(l.teacher)}</p>
-        <span class="badge">${st[l.id] ? `<img class="lc-star" src="${LIMG("lesson-star")}" alt=""> Пройдено` : "Почати →"}</span></div></a>`; };
+    const lessonCard = (l) => { const b = lessonBanner(l), t = TEACH[l.guide]; return `<a class="card magic-card lesson-card${st[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}">
+        <div class="mc-pic">${b ? `<img class="mc-ban" src="${b}" alt="" loading="lazy">` : ""}${t ? `<img class="mc-teacher" src="${t.talk}" alt="" loading="lazy">` : ""}<span class="mc-skill">${esc(l.skill)}</span></div>
+        <div class="body"><div class="magic-ico"><img src="${lessonArt(l)}" alt="" loading="lazy"></div><h3>${esc(l.title)}</h3><p>${esc(l.teacher)}</p>
+        <span class="mc-go">${st[l.id] ? `<img class="lc-star" src="${LIMG("lesson-star")}" alt=""> Пройдено · ще раз` : "Почати ▶"}</span></div></a>`; };
     el.innerHTML = `<h2>Зали школи</h2>
       <p class="lead">Школа «ШляхдоМрій» — це шість чарівних зал. У кожній — уроки-ігри. Пройди всі ${LESSONS.length}, збери зірки — і Сова-Всезнайка вручить тобі диплом!</p>
       <div class="star-row" aria-label="Зібрано зірок: ${n} з ${LESSONS.length}">${LESSONS.map((l) => `<img class="${st[l.id] ? "on" : ""}" src="${LIMG(st[l.id] ? "lesson-star" : "lesson-star-empty")}" alt="" title="${esc(l.title)}">`).join("")} <b>${n} / ${LESSONS.length}</b></div>
@@ -1148,7 +1148,7 @@
         return `<section class="zone${k === ls.length ? " complete" : ""}" style="--zc:${z.c}">
           <header class="zone-head"><img class="zone-ico" src="${LIMG(z.img)}" alt=""><div><h3>${esc(z.name)}</h3><p>${esc(z.desc)}</p></div>
             <span class="zone-count">${k === ls.length ? "✓ " : ""}${k} / ${ls.length} <img src="${LIMG("lesson-star")}" alt="зірок"></span></header>
-          <div class="grid lessons-grid">${ls.map(lessonCard).join("")}</div></section>`; }).join("")}</div>
+          <div class="grid lessons-grid magic-grid">${ls.map(lessonCard).join("")}</div></section>`; }).join("")}</div>
       <div id="diploma" class="diploma-wrap">${all ? `
         <div class="diploma-intro no-print">
           <img class="diploma-founder" src="${TEACH.founder.happy}" alt="Засновник школи">
