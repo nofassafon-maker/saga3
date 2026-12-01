@@ -12,6 +12,8 @@
     get(k, d) { try { const v = localStorage.getItem("sv:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("sv:" + k, JSON.stringify(v)); } catch (e) { /* без пам'яті */ } },
   };
+  /* які анімації героїв уже є в assets/img/heroes (додавати сюди, коли з'являються файли) */
+  const HERO_ALIVE = new Set([]);
   const HERO_STYLE = {
     fin: { c: "var(--fin)", cs: "var(--fin-soft)", icon: "🐉", sym: "❤️", chip: "fin" },
     crash: { c: "var(--crash)", cs: "var(--crash-soft)", icon: "🐶", sym: "☀️", chip: "crash" },
@@ -515,10 +517,10 @@
     const n = readable(s) ? advNo(s) : 0;
     const badge = s.status === "no_text" ? "Скоро" : s.status === "manuscript" ? "Без ілюстрацій · " + seriesName(s.series) : seriesName(s.series);
     const tags = [s.conflict && `<span class="chip luna">${esc(s.conflict)}</span>`,
-      readable(s) && `<span class="chip">⏱ ≈ ${readMinutes(s)} хв</span>`,
-      readable(s) && `<span class="chip crash">📄 ${s.pages.length} стор.</span>`].filter(Boolean).join("");
+      readable(s) && `<span class="chip">${BI("clock")} ≈ ${readMinutes(s)} хв</span>`,
+      readable(s) && `<span class="chip crash">${BI("pages")} ${s.pages.length} стор.</span>`].filter(Boolean).join("");
     const inner = `<div class="adv-cover">${cover}
-        ${st.done ? `<span class="adv-flag done">✓ Прочитано</span>` : st.started ? `<span class="adv-flag">📖 Читаю</span>` : ""}
+        ${st.done ? `<span class="adv-flag done">✓ Прочитано</span>` : st.started ? `<span class="adv-flag">${BI("read")} Читаю</span>` : ""}
         ${st.started ? `<span class="adv-progress"><i style="width:${Math.round(st.pct * 100)}%"></i></span>` : ""}</div>
       <div class="body"><span class="badge">${n ? `Пригода № ${String(n).padStart(2, "0")} · ` : ""}${esc(badge)}</span><h3>${esc(s.title)}</h3>
         ${readable(s) ? `<p class="adv-teaser">${esc(teaser(s))}</p>` : ""}
@@ -574,7 +576,7 @@
           <p class="portal-sub">Три друзі. Безліч пригод. Магія, що живе в кожному серці.</p>
           <div class="portal-cta">
             <a class="btn gold" href="${lastS ? `read.html?id=${lastS.id}` : "read.html?id=A01"}">${lastS ? `${BI("read")} Продовжити «${esc(lastS.title)}»` : "✨ Почати пригоду"}</a>
-            <a class="btn glass" href="world.html">🗺️ Дослідити світ</a>
+            <a class="btn glass" href="world.html"><img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Дослідити світ</a>
           </div>
           <div class="portal-heroes">${C.heroes.map((h, k) => `
             <a class="ph" href="heroes.html#${h.id}" style="--c:${HERO_STYLE[h.id].c};animation-delay:${k * 0.5}s">
@@ -615,7 +617,7 @@
             <h2>${esc(month.title)}</h2>
             ${month.conflict ? `<p>${esc(month.conflict)}</p>` : ""}
             ${month.lesson ? `<p class="lesson">${esc(month.lesson)}</p>` : ""}
-            <div class="chips"><span class="chip">⏱ ≈ ${readMinutes(month)} хв</span><span class="chip luna">📄 ${month.pages.length} стор.</span></div>
+            <div class="chips"><span class="chip">${BI("clock")} ≈ ${readMinutes(month)} хв</span><span class="chip luna">${BI("pages")} ${month.pages.length} стор.</span></div>
             <p><a class="btn" href="read.html?id=${month.id}">Читати історію</a></p>
           </div>
         </div>
@@ -669,26 +671,23 @@
   pages.heroes = function (main) {
     const hero = (h) => { const st = HERO_STYLE[h.id];
       const art = h.artifact.replace(/\s*\(.*\)$/, "");
-      return `<article class="card hero-card" id="${h.id}" style="--c:${st.c};--cs:${st.cs}">
+      const F = [["🐾", "Хто", h.species], ["🌅", "Походження", h.origin], ["👀", "Вигляд", h.look], ["⚡", "Сила", h.power, "hl"], ["💎", "Артефакт", h.artifact],
+        h.likes ? ["💛", "Любить", h.likes.join(", ")] : null, ["🌱", "Над чим працює", h.weakness, "grow"]].filter(Boolean);
+      return `<article class="card hero-card hc-${h.id}" id="${h.id}" style="--c:${st.c};--cs:${st.cs}">
         <button class="flip-scene" type="button" aria-pressed="false" aria-label="${esc(h.name)}: показати артефакт «${esc(art)}»">
           <span class="flipper">
-            <img class="face front" src="assets/img/heroes/${h.id}.jpg" alt="${esc(h.name)}" loading="lazy">
-            <span class="face back"><img src="assets/img/heroes/${h.id}-artifact.jpg" alt="${esc(art)}" loading="lazy"><b>${esc(art)}</b></span>
+            <span class="face front hc-front"><img class="hc-pic" src="assets/img/heroes/${h.id}.jpg" data-alive="assets/img/heroes/${h.id}-alive.webp" alt="${esc(h.name)}" loading="lazy">
+              <span class="hc-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hc-sheen" aria-hidden="true"></span>
+              <span class="hc-plate"><b>${esc(h.name)}</b><small>${st.sym} ${esc(h.symbol)}</small></span></span>
+            <span class="face back"><span class="hc-rays" aria-hidden="true"></span><img class="hc-art" src="assets/img/heroes/${h.id}-artifact.jpg" data-alive="assets/img/heroes/${h.id}-artifact-alive.webp" alt="${esc(art)}" loading="lazy"><b>${esc(art)}</b></span>
           </span>
         </button>
-        <button class="flip-bar" type="button"><span class="to-art">✨ Показати артефакт</span><span class="to-hero">${st.icon} Показати героя</span></button>
+        <button class="flip-bar" type="button"><span class="to-art">${BI("sparkle")} Показати артефакт</span><span class="to-hero">${st.icon} Показати героя</span></button>
         <div class="body">
-        <div class="head"><div class="avatar">${st.icon}</div><div><h2 style="margin:0">${esc(h.name)}</h2>
-          <span class="chip ${st.chip}">${st.sym} ${esc(h.symbol)} · ${esc(h.virtue)}</span></div></div>
-        <div class="facts">
-          <div><b>Хто:</b> ${esc(h.species)}</div>
-          <div><b>Походження:</b> ${esc(h.origin)}</div>
-          <div><b>Вигляд:</b> ${esc(h.look)}</div>
-          <div><b>Сила:</b> ${esc(h.power)}</div>
-          <div><b>Артефакт:</b> ${esc(h.artifact)}</div>
-          ${h.likes ? `<div><b>Любить:</b> ${esc(h.likes.join(", "))}</div>` : ""}
-          <div><b>Над чим працює:</b> ${esc(h.weakness)}</div>
-        </div></div></article>`; };
+        <div class="head"><div class="avatar"><img src="assets/img/heroes/${h.id}-artifact.jpg" alt="" loading="lazy"></div><div><h2>${esc(h.name)}</h2>
+          <span class="hc-virtue">${st.sym} ${esc(h.symbol)} · ${esc(h.virtue)}</span></div></div>
+        <div class="facts">${F.map(([ic, t, v, cls]) => `<div class="fact${cls ? " " + cls : ""}"><span class="f-ic" aria-hidden="true">${ic}</span><span><b>${t}</b>${esc(v)}</span></div>`).join("")}</div>
+        </div></article>`; };
     const villain = (v) => `<div class="card villain-card">${transform(v)}<div class="body">
         <h3>${esc(v.name)}</h3><p>${esc(v.essence)}</p>
         ${v.became ? `<p><span class="arrow">→ став:</span> ${esc(v.became)}</p>` : ""}
@@ -724,6 +723,19 @@
       const card = btn.closest(".hero-card");
       const on = card.classList.toggle("flipped");
       card.querySelector(".flip-scene").setAttribute("aria-pressed", String(on));
+    });
+    // оживлення: якщо поруч є анімація <id>-alive.webp — підставляємо її замість статичної картинки
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) main.querySelectorAll("img[data-alive]").forEach((im) => {
+      const f = im.dataset.alive.split("/").pop(); if (!HERO_ALIVE.has(f)) return;
+      const a = new Image(); a.onload = () => { im.src = im.dataset.alive; im.closest(".hero-card").classList.add("alive"); }; a.src = im.dataset.alive;
+    });
+    // легкий 3D-нахил картки за курсором
+    main.querySelectorAll(".hero-card").forEach((card) => {
+      const sc = card.querySelector(".flip-scene");
+      sc.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const r = sc.getBoundingClientRect();
+        card.style.setProperty("--rx", ((e.clientY - r.top) / r.height - .5) * -8 + "deg"); card.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 10 + "deg");
+        card.style.setProperty("--mx", (e.clientX - r.left) / r.width * 100 + "%"); });
+      sc.addEventListener("pointerleave", () => ["--rx", "--ry", "--mx"].forEach((k) => card.style.removeProperty(k)));
     });
   };
 
@@ -820,7 +832,7 @@
         <h3>Печатки дослідника</h3>
         <div class="collect-progress" role="img" aria-label="Зібрано ${n} з ${LOCS.length}"><i style="width:${n / LOCS.length * 100}%"></i></div>
         <p><b>${n} з ${LOCS.length}</b>${n === LOCS.length ? " — 🎉 печатки всіх місць зібрано! СилаВолію досліджено." : " — у кожному місці на ілюстрації сховано чарівну іскорку."}</p>
-        ${n === LOCS.length ? `<p><button class="btn gold" type="button" id="aliveBtn">${store.get("mapAlive", false) ? "🗺️ Звичайна карта" : "✨ Оживити карту"}</button></p><p class="hint">Або натисни на чарівний кристал-ромб угорі рамки карти.</p>` : ""}
+        ${n === LOCS.length ? `<p><button class="btn gold" type="button" id="aliveBtn">${store.get("mapAlive", false) ? `<img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Звичайна карта` : "✨ Оживити карту"}</button></p><p class="hint">Або натисни на чарівний кристал-ромб угорі рамки карти.</p>` : ""}
         ${n ? `<div class="chips">${LOCS.filter((l) => st[l.id]).map((l) => `<a class="chip crash" href="#${l.id}">${l.map.icon} ${esc(l.name)}</a>`).join("")}</div>` : ""}
         <p class="hint">Підказка: Лимонадна річка тече від Сирних гір через усю країну до моря.</p></div>`;
       const ab = $("#aliveBtn", panel); if (ab) ab.addEventListener("click", () => toggleAlive());
@@ -903,12 +915,18 @@
           </div>
           <div class="scene-grid">
             <div class="scene-main">
-              <p class="scene-desc">${esc(l.desc)}.</p>
-              ${l.places ? `<p><b>Тут є:</b> ${esc(l.places.join(", "))}.</p>` : ""}
-              ${art && art.from ? `<p class="hint">Ілюстрація з казки «<a href="read.html?id=${art.from.id}">${esc(art.from.title)}</a>».</p>` : ""}
-              ${ss.length ? `<h2>Пригоди тут</h2><div class="mini-list scene-stories">${ss.map((s) => `
-                <a class="mini" ${readable(s) ? `href="read.html?id=${s.id}"` : ""}>${s.cover ? `<img src="${s.cover}" alt="" loading="lazy">` : `<span class="mini-empty">📜</span>`}
-                  <span><b>${esc(s.title)}</b>${s.lesson ? `<small>${esc(s.lesson)}</small>` : ""}${readable(s) ? `<small>⏱ ≈ ${readMinutes(s)} хв</small>` : "<small>скоро</small>"}</span></a>`).join("")}</div>` : ""}
+              <div class="about-place">
+                <span class="ap-seal">${SEAL(l)}</span>
+                <div class="ap-text"><p class="kicker">Про це місце</p><p class="scene-desc">${esc(l.desc)}.</p>
+                  ${l.places ? `<div class="ap-places"><b>Тут є:</b> ${l.places.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div>
+                ${art && art.from ? `<p class="ap-credit">${BI("frame")} Ілюстрація з казки «<a href="read.html?id=${art.from.id}">${esc(art.from.title)}</a>»</p>` : ""}
+              </div>
+              ${ss.length ? (() => { const rd = store.get("read", {});
+                return `<h2 class="adv-h">${BI("read")} Пригоди тут <small>${ss.length}</small></h2><div class="scene-stories adv-list">${ss.map((s) => { const ok = readable(s), done = !!rd[s.id];
+                return `<a class="adv${done ? " done" : ""}${ok ? "" : " soon"}" ${ok ? `href="read.html?id=${s.id}"` : ""}>
+                  <span class="adv-cover">${s.cover ? `<img src="${s.cover}" alt="" loading="lazy">` : `<span class="mini-empty">📜</span>`}${done ? `<i class="adv-ok" aria-label="Прочитано">✓</i>` : ""}</span>
+                  <span class="adv-t"><b>${esc(s.title)}</b>${s.lesson ? `<q>${BI("sparkle")}${esc(s.lesson)}</q>` : ""}
+                    <span class="adv-meta">${ok ? `<small>${BI("clock")} ≈ ${readMinutes(s)} хв</small><span class="adv-go">${done ? "Ще раз" : "Читати"} ▶</span>` : "<small>скоро</small>"}</span></span></a>`; }).join("")}</div>`; })() : ""}
             </div>
             <aside class="scene-side">
               ${(() => { const when = stamps()[l.id], d = typeof when === "number" && when > 1e12 ? new Date(when).toLocaleDateString("uk-UA", { day: "numeric", month: "long" }) : "";
@@ -932,7 +950,7 @@
                 : `<span class="chip crash">✨ ${esc(a.name)}</span>`).join("")}</div></div></div>` : ""}
             </aside>
           </div>
-          <p class="scene-back"><a class="btn gold" href="#" data-back>🗺️ Повернутися на карту</a></p>
+          <p class="scene-back"><a class="btn gold" href="#" data-back><img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Повернутися на карту</a></p>
         </div>`;
 
       mapView.hidden = true;
@@ -1023,11 +1041,18 @@
     const nextUp = all.find((s) => !readMap[s.id]);
     main.innerHTML = `<section class="section wrap"><p class="kicker">Пригоди</p><h1>Бібліотека пригод</h1>
       <p class="lead">Усі казки про Фіна, Краша і Луну. Читай, слухай, виконуй завдання після казки — і збирай печатки читача.</p>
-      <div class="lib-progress card"><div class="body">
-        <div class="lib-progress-row"><b>📜 Печатки читача: ${nRead} з ${all.length}</b>
-          ${nextUp ? `<a class="btn${reading.length ? " ghost" : ""}" href="read.html?id=${nextUp.id}">${nRead ? "Наступна непрочитана" : "Почати з першої"}: «${esc(nextUp.title)}» →</a>` : `<span class="chip crash">🎉 Усі казки прочитано!</span>`}</div>
-        <div class="collect-progress" role="img" aria-label="Прочитано ${nRead} з ${all.length}"><i style="width:${nRead / all.length * 100}%"></i></div>
-      </div></div>
+      ${(() => { const pct = all.length ? nRead / all.length * 100 : 0;
+        const R = [[0, "Новачок-читач"], [10, "Друг книжок"], [35, "Читач-мандрівник"], [70, "Хранитель казок"], [100, "Майстер бібліотеки"]];
+        const rank = R.reduce((k, r) => (pct >= r[0] ? r[1] : k), R[0][1]);
+        return `<div class="lib-progress card shelf-card"><div class="body">
+        <div class="shelf-top">
+          <div class="shelf-count"><img src="assets/img/badges/stat-read.webp" alt=""><div><small>Печатки читача</small><b>${nRead}<span> / ${all.length}</span></b><em>🏅 ${rank}</em></div></div>
+          ${nextUp ? `<a class="shelf-next" href="read.html?id=${nextUp.id}">${nextUp.cover ? `<img src="${nextUp.cover}" alt="" loading="lazy">` : ""}
+            <span><small>${nRead ? "Наступна непрочитана" : "Почни з першої"}</small><b>«${esc(nextUp.title)}»</b><i>Читати ▶</i></span></a>`
+                   : `<span class="shelf-done">🎉 Усі казки прочитано!</span>`}
+        </div>
+        <div class="shelf" role="img" aria-label="Прочитано ${nRead} з ${all.length}">${all.map((st, k) => `<a class="spine${readMap[st.id] ? " on" : ""}" href="read.html?id=${st.id}" title="${esc(st.title)}" style="--h:${78 + ((k * 37) % 23)}%;--sc:${["#e98bb0", "#8f78d6", "#5fb3a0", "#f0b838", "#6aa8e0", "#e9946b"][k % 6]}"></a>`).join("")}</div>
+      </div></div>`; })()}
       ${reading.length ? `<h2 class="series-title">Продовжити читання</h2><div class="grid">${reading.map(storyCard).join("")}</div>` : ""}
       <div class="filters" role="group" aria-label="Серії">
         <button data-f="all">Усі</button>${D.series.map((s) => `<button data-f="${s.id}">${esc(s.name)}</button>`).join("")}<button data-f="unread">Непрочитані</button>
@@ -1085,7 +1110,7 @@
           ${b.badge || !b.available ? `<span class="ribbon${b.available ? "" : " soon"}">${esc(b.available ? b.badge : "Незабаром")}</span>` : ""}
           <div class="body"><h3>${esc(b.title)}</h3><p>${esc(b.desc)}</p>
             ${b.moral ? `<p class="lesson">${esc(b.moral)}</p>` : ""}
-            <div class="chips"><span class="chip">📄 ${b.pages} стор.</span><span class="chip crash">👧 ${esc(b.age)} років</span>
+            <div class="chips"><span class="chip">${BI("pages")} ${b.pages} стор.</span><span class="chip crash">👧 ${esc(b.age)} років</span>
               ${s && readable(s) ? `<a class="chip luna" href="read.html?id=${s.id}">${BI("read")} Читати онлайн</a>` : ""}</div>
             <div class="buy">${b.available
               ? `<b class="price">${price(b.price)}</b>${q
