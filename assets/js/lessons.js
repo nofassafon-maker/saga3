@@ -343,7 +343,7 @@
             fb.innerHTML = teacherSay("owl", `Сила тут не допоможе… Подивись, яку відповідь підсвічено: так говорить серце. ${v.became ? "У казці " + esc(v.name) + " → " + esc(v.became) + "." : ""}`, "talk", "fb-no");
           }
           const st = v.story && story(v.story);
-          nx.innerHTML = `${st && readable(st) ? `<a class="btn ghost" href="read.html?id=${st.id}" target="_blank">📖 «${esc(st.title)}»</a>` : ""}<button class="btn" type="button">${i + 1 < items.length ? "Наступна історія →" : "На Острів Друзів 🏝️"}</button>`;
+          nx.innerHTML = `${st && readable(st) ? `<a class="btn ghost" href="read.html?id=${st.id}" target="_blank"><img class="bi" src="assets/img/icons/icon-read.webp" alt=""> «${esc(st.title)}»</a>` : ""}<button class="btn" type="button">${i + 1 < items.length ? "Наступна історія →" : "На Острів Друзів 🏝️"}</button>`;
           nx.querySelector("button").addEventListener("click", (e) => {
             e.currentTarget.disabled = true; i++;
             if (i < items.length) return ask();
@@ -501,7 +501,7 @@
           $(".kb-lock", area).setAttribute("aria-label", `Замок книги: ключиків ${Math.min(right, NEED)} з ${NEED}`);
           const st = it.sid && story(it.sid);
           const last = i + 1 >= items.length;
-          knx.innerHTML = `${st && readable(st) ? `<a class="btn ghost" href="read.html?id=${st.id}" target="_blank">📖 «${esc(st.title)}»</a>` : ""}<button class="btn" type="button">${last ? "Відкрити книгу 🔓" : "Перегорнути сторінку →"}</button>`;
+          knx.innerHTML = `${st && readable(st) ? `<a class="btn ghost" href="read.html?id=${st.id}" target="_blank"><img class="bi" src="assets/img/icons/icon-read.webp" alt=""> «${esc(st.title)}»</a>` : ""}<button class="btn" type="button">${last ? "Відкрити книгу 🔓" : "Перегорнути сторінку →"}</button>`;
           knx.querySelector("button").addEventListener("click", async (e) => {
             e.currentTarget.disabled = true;
             if (last) {
@@ -1054,7 +1054,7 @@
           fb.innerHTML = teacherSay(guide, `${CHEER[rnd(CHEER.length)]} ${esc(it.after || "")}`, "talk", "fb-no");
         }
         const s = it.sid && story(it.sid);
-        nx.innerHTML = `${s && readable(s) ? `<a class="btn ghost" href="read.html?id=${s.id}" target="_blank">📖 «${esc(s.title)}»</a>` : ""}<button class="btn" type="button">${i + 1 < items.length ? "Далі →" : "Результат"}</button>`;
+        nx.innerHTML = `${s && readable(s) ? `<a class="btn ghost" href="read.html?id=${s.id}" target="_blank"><img class="bi" src="assets/img/icons/icon-read.webp" alt=""> «${esc(s.title)}»</a>` : ""}<button class="btn" type="button">${i + 1 < items.length ? "Далі →" : "Результат"}</button>`;
         nx.querySelector("button").addEventListener("click", (e) => { e.currentTarget.disabled = true; i++; i < items.length ? ask() : done(right >= need, `Правильних відповідей: ${right} з ${items.length}.` + (right >= need ? ` ${how}` : ` Потрібно ${need} — спробуй ще раз!`)); });
       }));
     }

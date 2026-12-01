@@ -211,6 +211,7 @@
      ===================================================================== */
   const LOCS_ON_MAP = () => C.locations.filter((l) => l.map);
   /* печатка-емблема місця (поки емодзі; коли з'являться картинки stamp-<id>.webp — підставляється тут) */
+  const BI = (k) => `<img class="bi" src="assets/img/icons/icon-${k}.webp" alt="">`;
   const SIMG = (l) => `assets/img/stamps/stamp-${l.id}.webp`;
   const SEAL = (l) => `<span class="seal-ico" aria-hidden="true"><img src="${SIMG(l)}" alt="" loading="lazy"></span>`;
   const LESSON_IDS = ["joy", "potion", "friendship", "faith", "knowledge", "exam", "journal", "riddles", "emotions", "workshop"];   // як у lessons.js
@@ -572,7 +573,7 @@
           <h1>Світ, де добро має силу</h1>
           <p class="portal-sub">Три друзі. Безліч пригод. Магія, що живе в кожному серці.</p>
           <div class="portal-cta">
-            <a class="btn gold" href="${lastS ? `read.html?id=${lastS.id}` : "read.html?id=A01"}">${lastS ? `📖 Продовжити «${esc(lastS.title)}»` : "✨ Почати пригоду"}</a>
+            <a class="btn gold" href="${lastS ? `read.html?id=${lastS.id}` : "read.html?id=A01"}">${lastS ? `${BI("read")} Продовжити «${esc(lastS.title)}»` : "✨ Почати пригоду"}</a>
             <a class="btn glass" href="world.html">🗺️ Дослідити світ</a>
           </div>
           <div class="portal-heroes">${C.heroes.map((h, k) => `
@@ -910,13 +911,22 @@
                   <span><b>${esc(s.title)}</b>${s.lesson ? `<small>${esc(s.lesson)}</small>` : ""}${readable(s) ? `<small>⏱ ≈ ${readMinutes(s)} хв</small>` : "<small>скоро</small>"}</span></a>`).join("")}</div>` : ""}
             </div>
             <aside class="scene-side">
-              <div class="card task${got ? " done" : ""}"><div class="body">
-                <p class="kicker">Завдання дослідника</p>
-                ${got ? `<h3>✓ Печатку знайдено!</h3><p>Ти вже знайшов(-ла) чарівну іскорку в цьому місці.</p>`
-                      : `<h3>Знайди іскорку ✨</h3><p>Десь на ілюстрації вгорі ледь блищить чарівна іскорка. Знайди її — і отримаєш печатку місця.</p>`}
-                ${firstRead ? `<p><a class="btn" href="read.html?id=${firstRead.id}">📖 Читати «${esc(firstRead.title)}»</a></p>` : ""}
-              </div></div>
-              ${who.length ? `<div class="card"><div class="body"><h3>Кого тут зустріти</h3><div class="chips">${who.map((v) => `<span class="chip luna">${esc(v.name)}</span>`).join("")}</div></div></div>` : ""}
+              ${(() => { const when = stamps()[l.id], d = typeof when === "number" && when > 1e12 ? new Date(when).toLocaleDateString("uk-UA", { day: "numeric", month: "long" }) : "";
+                return `<div class="card task${got ? " done" : ""}"><div class="body">
+                <p class="kicker">${BI("compass")} Завдання дослідника</p>
+                <div class="tk-seal"><img src="${SIMG(l)}" alt="">${got ? `<i class="ps-mark" aria-hidden="true">✓</i>` : `<b class="tk-q" aria-hidden="true">${BI("sparkle")}</b>`}</div>
+                ${got ? `<h3>Печатку знайдено!</h3><p>Чарівну іскорку в цьому місці вже знайдено — печатка «${esc(l.name)}» чекає в паспорті мандрівника.</p>
+                         ${d ? `<p class="tk-date">${BI("calendar")} ${d}</p>` : ""}<p><a class="btn ghost tk-pass" href="treasures.html#stamps">${BI("passport")} Мій паспорт</a></p>`
+                      : `<h3>Знайди іскорку ${BI("sparkle")}</h3><p>Десь на ілюстрації вгорі ледь блищить чарівна іскорка. Знайди її — і отримаєш печатку місця.</p>
+                         <p><button class="btn ghost tk-hint" type="button">${BI("hint")} Підказка</button></p>`}
+                ${firstRead ? `<p><a class="btn tk-read" href="read.html?id=${firstRead.id}">${BI("read")} Читати «${esc(firstRead.title)}»</a></p>` : ""}
+              </div></div>`; })()}
+              ${who.length ? (() => { const rd = store.get("read", {}), vill = new Set(C.villains.map((x) => x.id));
+                return `<div class="card meet-card"><div class="body"><h3>Кого тут зустріти</h3><div class="meet-list">${who.map((v) => {
+                  const bad = vill.has(v.id), open = !!unlockedBy(v, rd), pic = v.img ? `${v.img}-${bad ? (open ? "after" : "before") : "pose"}-s.jpg` : "";
+                  return `<a class="meet${bad ? " m-vil" : " m-fr"}${open ? "" : " locked"}" href="treasures.html#${bad ? "understood" : "friends"}">
+                    <span class="m-pic">${pic ? `<img src="${pic}" alt="" loading="lazy">` : `<i>${bad ? "🌗" : "💛"}</i>`}${open ? "" : `<b class="m-q" aria-hidden="true">?</b>`}</span>
+                    <span class="m-t"><b>${esc(v.name)}</b><small>${open ? (bad ? "🌗 уже зрозуміли" : "💛 друг") : "прочитай казку — і познайомишся"}</small></span></a>`; }).join("")}</div></div></div>`; })() : ""}
               ${arts.length ? `<div class="card"><div class="body"><h3>Артефакти</h3><div class="art-thumbs">${arts.map((a) => a.img
                 ? `<a class="art-thumb" href="${a.img}.jpg" data-art="${a.id}">${artImg(a)}<span>${esc(a.name)}</span></a>`
                 : `<span class="chip crash">✨ ${esc(a.name)}</span>`).join("")}</div></div></div>` : ""}
@@ -937,6 +947,12 @@
         dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
       }));
       const sp = $(".spark", scene);
+      const hint = $(".tk-hint", scene);
+      if (hint && sp) hint.addEventListener("click", () => {
+        $(".scene-hero", scene).scrollIntoView({ behavior: "smooth", block: "start" });
+        sp.classList.remove("hint"); void sp.offsetWidth; sp.classList.add("hint");
+        setTimeout(() => sp.classList.remove("hint"), 4200);
+      });
       if (sp) sp.addEventListener("click", () => {
         const st = stamps(); st[l.id] = Date.now(); store.set("stamps", st);
         sp.classList.add("got");
@@ -1070,7 +1086,7 @@
           <div class="body"><h3>${esc(b.title)}</h3><p>${esc(b.desc)}</p>
             ${b.moral ? `<p class="lesson">${esc(b.moral)}</p>` : ""}
             <div class="chips"><span class="chip">📄 ${b.pages} стор.</span><span class="chip crash">👧 ${esc(b.age)} років</span>
-              ${s && readable(s) ? `<a class="chip luna" href="read.html?id=${s.id}">📖 Читати онлайн</a>` : ""}</div>
+              ${s && readable(s) ? `<a class="chip luna" href="read.html?id=${s.id}">${BI("read")} Читати онлайн</a>` : ""}</div>
             <div class="buy">${b.available
               ? `<b class="price">${price(b.price)}</b>${q
                 ? `<span class="qty"><button type="button" data-d="-1" data-id="${b.story}" aria-label="Менше">−</button><b>${q}</b><button type="button" data-d="1" data-id="${b.story}" aria-label="Більше">+</button></span>`
