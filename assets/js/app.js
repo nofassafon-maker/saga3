@@ -210,6 +210,9 @@
      Гейміфікація: зірки СилаВолії, значки, колекції (усе — у цьому браузері)
      ===================================================================== */
   const LOCS_ON_MAP = () => C.locations.filter((l) => l.map);
+  /* печатка-емблема місця (поки емодзі; коли з'являться картинки stamp-<id>.webp — підставляється тут) */
+  const SIMG = (l) => `assets/img/stamps/stamp-${l.id}.webp`;
+  const SEAL = (l) => `<span class="seal-ico" aria-hidden="true"><img src="${SIMG(l)}" alt="" loading="lazy"></span>`;
   const LESSON_IDS = ["joy", "potion", "friendship", "faith", "knowledge", "exam", "journal", "riddles", "emotions", "workshop"];   // як у lessons.js
   function progress() {
     const read = store.get("read", {}), quiz = store.get("quiz", {}), stamps = store.get("stamps", {});
@@ -432,9 +435,12 @@
         </section>
 
         <section class="section wrap" id="stamps"><h2>Печатки місць · ${p.stamps} з ${p.stampsMax}</h2>
-          <div class="chips">${LOCS_ON_MAP().map((l) => stamps[l.id]
-            ? `<a class="chip crash" href="world.html#${l.id}">${l.map.icon} ${esc(l.name)}</a>`
-            : `<a class="chip ghost-chip" href="world.html#${l.id}">🔒 ${esc(l.name)}</a>`).join("")}</div>
+          <p class="lead">Печатку дає чарівна іскорка ✨, захована на ілюстрації кожного місця. Відкрий місце на карті й знайди її!</p>
+          <div class="collect-progress stamp-progress" role="img" aria-label="Зібрано ${p.stamps} з ${p.stampsMax} печаток"><i style="width:${p.stampsMax ? p.stamps / p.stampsMax * 100 : 0}%"></i></div>
+          <div class="passport">${LOCS_ON_MAP().map((l, i) => { const v = stamps[l.id], d = typeof v === "number" && v > 1e12 ? new Date(v).toLocaleDateString("uk-UA", { day: "numeric", month: "short" }) : "";
+            return `<a class="pstamp${v ? " on" : ""}" href="world.html#${l.id}" style="--r:${((i * 5 + 2) % 7) - 3}deg">
+              <span class="ps-seal">${SEAL(l)}${v ? `<i class="ps-mark" aria-hidden="true">✓</i>` : `<i class="ps-lock" aria-hidden="true">?</i>`}</span>
+              <b>${esc(l.name)}</b><small>${v ? (d ? `печатка · ${d}` : "печатку отримано") : "знайди іскорку ✨"}</small><span class="ps-no">№ ${i + 1}</span></a>`; }).join("")}</div>
           <p style="margin-top:28px"><button class="btn ghost" id="resetAll" type="button">↺ Почати все спочатку</button></p>
         </section>`;
       const cg = $("#crafts", main); if (cg) crafts.bind(cg, render);
@@ -879,15 +885,15 @@
           ${got ? "" : `<button class="spark" type="button" style="left:${sx}%;top:${sy}%" aria-label="Чарівна іскорка — печатка місця «${esc(l.name)}»">✨</button>`}
           <div class="scene-title wrap">
             <p class="kicker">Місце ${idx + 1} з ${LOCS.length}${got ? " · ✓ печатку отримано" : ""}</p>
-            <h1><span>${l.map.icon}</span> ${esc(l.name)}</h1>
+            <h1><span class="st-seal${got ? " on" : ""}">${SEAL(l)}</span> ${esc(l.name)}</h1>
           </div>
         </div>
         <div class="wrap scene-body">
           <div class="scene-top">
-            <a class="btn ghost" href="#" data-back>← На карту</a>
+            <a class="btn ghost to-map" href="#" data-back><img src="assets/img/nav/nav-world-b.webp" alt=""> На карту</a>
             <div class="scene-pager">
-              <a class="btn ghost" href="#${prev.id}" aria-label="Попереднє місце: ${esc(prev.name)}">← ${prev.map.icon}</a>
-              <a class="btn ghost" href="#${next.id}" aria-label="Наступне місце: ${esc(next.name)}">${next.map.icon} →</a>
+              <a class="pg-btn prev" href="#${prev.id}" aria-label="Попереднє місце: ${esc(prev.name)}"><span class="pg-arr">‹</span>${SEAL(prev)}<span class="pg-t"><small>Назад</small>${esc(prev.name)}</span></a>
+              <a class="pg-btn next" href="#${next.id}" aria-label="Наступне місце: ${esc(next.name)}"><span class="pg-t"><small>Далі</small>${esc(next.name)}</span>${SEAL(next)}<span class="pg-arr">›</span></a>
             </div>
           </div>
           <div class="guide" style="--c:${HERO_STYLE[guide.id].c};--cs:${HERO_STYLE[guide.id].cs}">
@@ -937,7 +943,7 @@
         const n = LOCS.filter((x) => st[x.id]).length;
         celebrate(l.map.icon, "Печатка дослідника!", l.name,
           n === LOCS.length ? "🎉 Печатки всіх місць СилаВолії зібрано! Повернись до карти й натисни на чарівний кристал-ромб угорі рамки — карта оживе!" : `Печатка місця «${l.name}» тепер у твоїй колекції.`,
-          `${n} з ${LOCS.length} печаток`);
+          `${n} з ${LOCS.length} печаток`, null, SIMG(l));
         refreshCounters(); checkBadges();
         setTimeout(() => openScene(l.id, false), 650);
       });
