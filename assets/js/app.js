@@ -13,7 +13,7 @@
     set(k, v) { try { localStorage.setItem("sv:" + k, JSON.stringify(v)); } catch (e) { /* без пам'яті */ } },
   };
   /* які анімації героїв уже є в assets/img/heroes (додавати сюди, коли з'являються файли) */
-  const HERO_ALIVE = new Set([]);
+  const HERO_ALIVE = new Set(["fin-alive.webp", "crash-alive.webp", "luna-alive.webp", "fin-artifact-alive.webp", "crash-artifact-alive.webp", "luna-artifact-alive.webp"]);
   const HERO_STYLE = {
     fin: { c: "var(--fin)", cs: "var(--fin-soft)", icon: "🐉", sym: "❤️", si: "heart", chip: "fin" },
     crash: { c: "var(--crash)", cs: "var(--crash-soft)", icon: "🐶", sym: "☀️", si: "sun", chip: "crash" },
