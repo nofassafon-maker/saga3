@@ -57,6 +57,10 @@
     crash: { name: "Краш", talk: IMG + "heroes/crash.jpg", happy: IMG + "heroes/crash.jpg", still: true },
     luna: { name: "Луна", talk: IMG + "heroes/luna.jpg", happy: IMG + "heroes/luna.jpg", still: true },
   };
+  /* стилізована іконка уроку (замість емодзі) */
+  const LICO_IMG = { joy: "joy-sun", potion: "potion-ready", friendship: "friendship-warmth", faith: "faith-gem-on", knowledge: "knowledge-key",
+    exam: "exam-word-scroll", journal: "journal-jar", riddles: "riddles-crystal-frame", emotions: "emotion-gear", workshop: "forge-flask" };
+  const LICO = (les) => (LICO_IMG[les.id] ? `<img class="bi" src="${LIMG(LICO_IMG[les.id])}" alt="">` : les.icon);
   const artImg = (id, gif) => `${IMG}artifacts/${id}${gif ? ".gif" : "-s.jpg"}`;
   const vImg = (id, after) => `${IMG}villains/${id}-${after ? "after" : "before"}-s.jpg`;
   /* вчитель говорить: анімований портрет + бульбашка */
@@ -644,7 +648,7 @@
           </div>
         </div>
         <div class="jr-right">
-          <p class="jr-date">📅 ${esc(today)}</p>
+          <p class="jr-date">${SV.BI("calendar")} ${esc(today)}</p>
           <p class="question">Що хорошого сталося сьогодні?</p>
           ${[0, 1, 2].map((k) => `<div class="jr-line" data-k="${k}">
             <span class="jr-ico" id="ji${k}">${["🌈", "⭐", "🌸"][k]}</span>
@@ -654,7 +658,7 @@
           <p class="jr-actions"><button class="btn gold" type="submit" id="jsave" disabled>🔔 Записати в щоденник</button></p>
         </div>
       </form>
-      ${list.length ? `<details class="jr-past"><summary>📖 Мої сторінки щоденника (${list.length})</summary><div class="jr-pages">${list.slice().reverse().map((e) => `<article class="jr-page">
+      ${list.length ? `<details class="jr-past"><summary>${SV.BI("read")} Мої сторінки щоденника (${list.length})</summary><div class="jr-pages">${list.slice().reverse().map((e) => `<article class="jr-page">
           <header><b>${esc(e.d)}</b>${e.mood != null && JR_MOODS[e.mood] ? `<img class="jr-pmood" src="${LIMG("mood-" + (e.mood + 1))}" alt="${JR_MOODS[e.mood][1]}" title="${JR_MOODS[e.mood][1]}">` : ""}</header>
           <ul>${e.g.map((g, k) => { const t = e.tags && JR_TAGS.find((x) => x[0] === e.tags[k]); return `<li><span>${t ? `<img src="${LIMG("sticker-" + t[0])}" alt="">` : ["🌈", "⭐", "🌸"][k] || "✨"}</span>${esc(g)}</li>`; }).join("")}</ul></article>`).join("")}</div></details>` : ""}`;
       const inputs = [0, 1, 2].map((k) => $("#g" + k, area));
@@ -1070,17 +1074,17 @@
     const s = story(les.story);
     main.innerHTML = `<section class="section wrap lesson">
       <div class="lesson-top"><a class="btn ghost" href="school.html#lessons">← До школи</a>
-        <button class="icon-btn" id="mute" type="button" aria-pressed="${muted()}" title="Звук">${muted() ? "🔇" : "🔊"}</button></div>
+        <button class="icon-btn" id="mute" type="button" aria-pressed="${muted()}" title="Звук">${muted() ? SV.BX("mute", "🔇") : SV.BX("sound", "🔊")}</button></div>
       <div class="lesson-box card" id="box"></div></section>`;
     const box = $("#box", main);
     const mb = $("#mute", main);
-    mb.addEventListener("click", () => { store.set("mute", !muted()); mb.textContent = muted() ? "🔇" : "🔊"; mb.setAttribute("aria-pressed", String(muted())); });
+    mb.addEventListener("click", () => { store.set("mute", !muted()); mb.innerHTML = muted() ? SV.BX("mute", "🔇") : SV.BX("sound", "🔊"); mb.setAttribute("aria-pressed", String(muted())); });
     const banner = lessonBanner(les);
     function intro() {
-      box.innerHTML = `${banner ? `<div class="lesson-banner"><img src="${banner}" alt=""><div class="lb-title"><span class="lb-ico">${les.icon}</span><h1>${esc(les.title)}</h1></div></div>` : ""}
+      box.innerHTML = `${banner ? `<div class="lesson-banner"><img src="${banner}" alt=""><div class="lb-title"><span class="lb-ico">${LICO(les)}</span><h1>${esc(les.title)}</h1></div></div>` : ""}
         <div class="body lesson-intro">
-        ${banner ? "" : `<div class="lesson-icon">${les.icon}</div><h1>${esc(les.title)}</h1>`}
-        <div class="chips" style="justify-content:center"><span class="chip">👩‍🏫 ${esc(les.teacher)}</span><span class="chip crash">🎯 ${esc(les.skill)}</span>${stars()[les.id] ? '<span class="chip fin">⭐ Зірку здобуто</span>' : ""}</div>
+        ${banner ? "" : `<div class="lesson-icon">${LICO(les)}</div><h1>${esc(les.title)}</h1>`}
+        <div class="chips" style="justify-content:center"><span class="chip"><img class="bi hc-mini" src="${(TEACH[les.guide] || TEACH.owl).talk}" alt=""> ${esc(les.teacher)}</span><span class="chip crash">${SV.BI("power")} ${esc(les.skill)}</span>${stars()[les.id] ? `<span class="chip fin">${SV.STAR} Зірку здобуто</span>` : ""}</div>
         ${teacherSay(les.guide, esc(les.intro), "talk", "big")}
         ${les.art ? `<div class="prize-hint"><img src="${artImg(les.art)}" alt=""><span>Нагорода за урок: <b>${esc((byId(C.artifacts, les.art) || {}).name || "")}</b> оживе!</span></div>` : ""}
         <button class="btn gold big-go" id="go" type="button">Почати урок ▶</button>
@@ -1098,14 +1102,14 @@
       setTimeout(() => {
         const art = ok && les.art && byId(C.artifacts, les.art);
         box.innerHTML = `<div class="body lesson-intro">
-          ${art ? `<div class="prize"><img src="${artImg(les.art, true)}" alt="${esc(art.name)}"><span class="prize-star">⭐</span></div><p class="kicker" style="margin:10px 0 0">Артефакт ожив: ${esc(art.name)}</p>` : `<div class="lesson-icon">${ok ? "⭐" : "🌱"}</div>`}
+          ${art ? `<div class="prize"><img src="${artImg(les.art, true)}" alt="${esc(art.name)}"><span class="prize-star">${SV.STAR}</span></div><p class="kicker" style="margin:10px 0 0">Артефакт ожив: ${esc(art.name)}</p>` : `<div class="lesson-icon">${ok ? SV.STAR : SV.BI("sprout")}</div>`}
           <h1>${ok ? "Урок пройдено!" : "Майже вийшло!"}</h1>
           ${teacherSay(les.guide, esc(text), ok ? "happy" : "talk", "big")}
           ${ok ? `<div class="moral"><b>Урок:</b> ${esc(les.moral)}</div>` : ""}
           <div class="chips" style="justify-content:center;gap:12px">
             <button class="btn ${ok ? "ghost" : ""}" id="again" type="button">↺ ${ok ? "Ще раз" : "Спробувати знову"}</button>
             ${ok && nextL ? `<a class="btn" href="lesson.html?id=${nextL.id}">Далі: ${esc(nextL.title)} →</a>` : ""}
-            ${ok && all ? `<a class="btn" href="school.html#diploma">🎓 Отримати диплом</a>` : ""}
+            ${ok && all ? `<a class="btn" href="school.html#diploma">${SV.BX("diploma", "🎓")} Отримати диплом</a>` : ""}
             <a class="btn ghost" href="school.html#lessons">До школи</a>
           </div></div>`;
         $("#again", box).addEventListener("click", play);
@@ -1159,7 +1163,7 @@
           <input id="pupil" class="diploma-name" type="text" maxlength="32" placeholder="Твоє ім'я" value="${esc(name)}" aria-label="Ім'я випускника" autocomplete="off">
           <span class="diploma-date">${esc(gradDate())}</span>
         </div>
-        <p class="diploma-actions no-print"><button class="btn gold" id="print" type="button">🖨 Надрукувати диплом</button></p>` : `<p class="hint">🎓 Диплом відкриється, коли збереш усі ${LESSONS.length} зірок. Лишилося: ${LESSONS.length - n}.</p>`}</div>`;
+        <p class="diploma-actions no-print"><button class="btn gold" id="print" type="button">${SV.BX("diploma", "🖨")} Надрукувати диплом</button></p>` : `<p class="hint">${SV.BX("diploma", "🎓")} Диплом відкриється, коли збереш усі ${LESSONS.length} зірок. Лишилося: ${LESSONS.length - n}.</p>`}</div>`;
     const inp = $("#pupil", el);
     if (inp) inp.addEventListener("input", () => store.set("pupil", inp.value));
     const pr = $("#print", el);

@@ -15,9 +15,9 @@
   /* які анімації героїв уже є в assets/img/heroes (додавати сюди, коли з'являються файли) */
   const HERO_ALIVE = new Set([]);
   const HERO_STYLE = {
-    fin: { c: "var(--fin)", cs: "var(--fin-soft)", icon: "🐉", sym: "❤️", chip: "fin" },
-    crash: { c: "var(--crash)", cs: "var(--crash-soft)", icon: "🐶", sym: "☀️", chip: "crash" },
-    luna: { c: "var(--luna)", cs: "var(--luna-soft)", icon: "🐩", sym: "🌙", chip: "luna" },
+    fin: { c: "var(--fin)", cs: "var(--fin-soft)", icon: "🐉", sym: "❤️", si: "heart", chip: "fin" },
+    crash: { c: "var(--crash)", cs: "var(--crash-soft)", icon: "🐶", sym: "☀️", si: "sun", chip: "crash" },
+    luna: { c: "var(--luna)", cs: "var(--luna-soft)", icon: "🐩", sym: "🌙", si: "moon", chip: "luna" },
   };
   const seriesName = (id) => (byId(D.series, id) || {}).name || id;
   const storyLink = (id) => {
@@ -31,7 +31,7 @@
   function artCard(a, extra = "") {
     return a.img
       ? `<div class="card art-card">${artImg(a)}${extra ? `<div class="body">${extra}</div>` : ""}</div>`
-      : `<div class="card art-card no-img"><div class="body"><div class="tc-ico">✨</div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>${extra}</div></div>`;
+      : `<div class="card art-card no-img"><div class="body"><div class="tc-ico">${BI("sparkle")}</div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>${extra}</div></div>`;
   }
 
   /* артефакти зі «живими» GIF (assets/img/artifacts/<id>.gif) */
@@ -41,7 +41,7 @@
     const chips = `<div class="chips">${a.stories.map(storyLink).join("")}</div>`;
     if (!a.img) return artCard(a, chips);
     return `<div class="card art-card art-view-card${open ? " open" : ""}${gif ? " has-gif" : ""}" data-art="${a.id}" tabindex="0" role="button" aria-label="Переглянути артефакт: ${esc(a.name)}">
-      ${artImg(a)}${gif ? '<span class="art-play" aria-hidden="true">✨</span>' : ""}<div class="body">${chips}</div></div>`;
+      ${artImg(a)}${gif ? `<span class="art-play" aria-hidden="true">${BI("sparkle")}</span>` : ""}<div class="body">${chips}</div></div>`;
   }
   /* перегляд артефакту: велике зображення; відкритий у Скарбниці — оживає анімацією */
   function viewArt(a) {
@@ -56,7 +56,7 @@
       <button class="av-x" type="button" aria-label="Закрити">×</button>
       <div class="av-pic"><img src="${a.img}${gif ? ".gif" : ".jpg"}" alt="${esc(a.name)}: ${esc(a.desc)}"></div>
       <div class="av-text"><h2>${esc(a.name)}</h2><p>${esc(a.desc)}</p>
-        <p class="av-state">${open ? "✨ Відкрито у Скарбниці — артефакт ожив!" : first ? `🔒 Прочитай «<a href="read.html?id=${first.id}">${esc(first.title)}</a>» — і артефакт оживе у твоїй Скарбниці.` : "🔒 Відкриється згодом."}</p>
+        <p class="av-state">${open ? `${BI("sparkle")} Відкрито у Скарбниці — артефакт ожив!` : first ? `${BX("lock", "🔒")} Прочитай «<a href="read.html?id=${first.id}">${esc(first.title)}</a>» — і артефакт оживе у твоїй Скарбниці.` : `${BX("lock", "🔒")} Відкриється згодом.`}</p>
         <div class="chips">${a.stories.map(storyLink).join("")}</div></div>
     </div>`;
     dlg.querySelector(".av-x").addEventListener("click", () => dlg.close());
@@ -94,7 +94,7 @@
       r.value = on ? 100 : 0; ba.style.setProperty("--p", r.value + "%");
       ba.classList.toggle("glow", on);
       ba.classList.toggle("shown", on);
-      b.textContent = on ? "↺ Як було спочатку" : "✨ Зрозуміти";
+      b.innerHTML = on ? "↺ Як було спочатку" : `${BI("sparkle")} Зрозуміти`;
       b.setAttribute("aria-pressed", String(on));
     });
   }
@@ -104,7 +104,7 @@
     if (!c.img) return "";
     const im = (k, alt) => `<img class="fr-${k}" src="${c.img}-${k}-s.jpg" srcset="${c.img}-${k}-s.jpg 240w, ${c.img}-${k}.jpg 480w" sizes="(max-width: 560px) 90vw, 260px" alt="${alt}"${k === "pose" ? ' loading="lazy"' : ""} width="240" height="240">`;
     return `<button class="fr-pic" type="button" aria-pressed="false" aria-label="${esc(c.name)}: показати реакцію">
-      ${im("pose", esc(c.name))}${im("react", `${esc(c.name)} радіє`)}<span class="fr-hint" aria-hidden="true">✨</span></button>`;
+      ${im("pose", esc(c.name))}${im("react", `${esc(c.name)} радіє`)}<span class="fr-hint" aria-hidden="true">${BI("sparkle")}</span></button>`;
   }
   function bindFriends(root) {
     root.addEventListener("click", (e) => {
@@ -130,7 +130,7 @@
     top.className = "top";
     top.innerHTML = `<div class="wrap">
       <a class="brand" href="index.html"><img src="assets/img/logo.png" alt=""><span>${esc(C.world.name)}</span></a>
-      <nav class="nav" aria-label="Розділи">${NAV.map(([h, t]) => `<a href="${h}"${cur(h)}>${navIco(h, h === here)}${t}${h === "treasures.html" ? ` <small class="sc" title="Зібрано ${n} з ${nMax} зірок">⭐<span data-sc>${n}</span>/${nMax}</small>` : ""}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Розділи">${NAV.map(([h, t]) => `<a href="${h}"${cur(h)}>${navIco(h, h === here)}${t}${h === "treasures.html" ? ` <small class="sc" title="Зібрано ${n} з ${nMax} зірок">${STAR}<span data-sc>${n}</span>/${nMax}</small>` : ""}</a>`).join("")}</nav>
       <div class="top-mini">
         <a href="treasures.html" aria-label="Мої скарби: зібрано зірок ${n} з ${nMax}"${cur("treasures.html")}>${navIco("treasures.html", here === "treasures.html")}<small><span data-sc>${n}</span>/${nMax}</small></a>
         ${D.shop ? `<a href="shop.html" aria-label="Крамниця"${cur("shop.html")}>${navIco("shop.html", here === "shop.html")}</a>` : ""}
@@ -187,7 +187,7 @@
       b.className = "secret";
       b.style.left = s.x; b.style.top = s.y;
       b.setAttribute("aria-label", "Щось блищить…");
-      b.textContent = s.icon;
+      b.innerHTML = `<img src="assets/img/secrets/${s.id}.webp" alt="">`;
       b.addEventListener("click", (e) => { e.stopPropagation(); collect(s, b); });
       host.append(b);
     });
@@ -203,7 +203,7 @@
     setTimeout(() => el.remove(), 600);
     const all = n === SECRETS.length;
     celebrate(s.icon, "Нова знахідка!", s.name, s.msg,
-      all ? "🎉 Усі знахідки зібрано! Таємниць СилаВолії від тебе більше не сховати." : `+1 ⭐ · знахідок ${n} з ${SECRETS.length}`,
+      all ? "Усі знахідки зібрано! Таємниць СилаВолії від тебе більше не сховати." : `+1 зірочка · знахідок ${n} з ${SECRETS.length}`,
       ["treasures.html#secrets", "До колекції"], `assets/img/secrets/${s.id}.webp`, all);
     checkBadges();
   }
@@ -214,6 +214,13 @@
   const LOCS_ON_MAP = () => C.locations.filter((l) => l.map);
   /* печатка-емблема місця (поки емодзі; коли з'являться картинки stamp-<id>.webp — підставляється тут) */
   const BI = (k) => `<img class="bi" src="assets/img/icons/icon-${k}.webp" alt="">`;
+  /* іконки, які ще малюються (Пригоди Фіна\іконки, промпти 20–30): поки файлу нема — лишається емодзі */
+  const ICON_SOON = new Set([]);
+  const BX = (k, e) => (ICON_SOON.has(k) ? e : BI(k));
+  const STAR = '<img class="bi" src="assets/img/secrets/star.webp" alt="">';
+  const IMGI = (src) => `<img class="bi" src="${src}" alt="">`;
+  /* іконка для швидкої навігації: готовий html, шлях до картинки або ключ іконки */
+  const ICO = (ic) => (ic.startsWith("<") ? ic : ic.includes("/") ? IMGI(ic) : /^[a-z]+$/.test(ic) ? BI(ic) : ic);
   const SIMG = (l) => `assets/img/stamps/stamp-${l.id}.webp`;
   const SEAL = (l) => `<span class="seal-ico" aria-hidden="true"><img src="${SIMG(l)}" alt="" loading="lazy"></span>`;
   const LESSON_IDS = ["joy", "potion", "friendship", "faith", "knowledge", "exam", "journal", "riddles", "emotions", "workshop"];   // як у lessons.js
@@ -358,11 +365,11 @@
             const SRC = [["read", p.readMax, "казок", "library.html"], ["quiz", p.quizMax, "завдань", "library.html"], ["stamp", p.stampsMax, "печаток", "world.html"], ["lesson", p.lessonsMax, "уроків", "school.html#lessons"], ["secret", p.secretsMax, "секретів", "#secrets"]];
             return `<div class="star-total card st-sky"><span class="sky-dots" aria-hidden="true"></span><div class="body">
             <div class="st-orb"><img src="assets/img/secrets/star.webp" alt=""><span class="st-big">${p.total}<small>/ ${p.totalMax}</small></span></div>
-            <div class="st-text"><span class="st-rank">🏅 ${RANKS[ri][1]}</span><b>Зірки СилаВолії: зібрано ${p.total} з ${p.totalMax}</b>
+            <div class="st-text"><span class="st-rank"><img class="bi" src="assets/img/secrets/star.webp" alt=""> ${RANKS[ri][1]}</span><b>Зірки СилаВолії: зібрано ${p.total} з ${p.totalMax}</b>
               <p>Кожна прочитана казка, виконане завдання, печатка місця, урок і знахідка дають зірку.</p>
               <div class="st-path" role="img" aria-label="Зібрано ${p.total} з ${p.totalMax} зірок"><i style="width:${pct}%"></i>
                 ${RANKS.slice(1).map((r) => `<span class="st-mile${pct >= r[0] ? " on" : ""}" style="left:${r[0]}%" title="${esc(r[1])}">★</span>`).join("")}</div>
-              <p class="st-next">${nx ? `До звання «${esc(nx[1])}» — ще ${need} ⭐` : "Усі зорі зібрано — небо сяє! 🌌"}</p>
+              <p class="st-next">${nx ? `До звання «${esc(nx[1])}» — ще ${need} ${STAR}` : `Усі зорі зібрано — небо сяє! ${BI("sparkle")}`}</p>
               <div class="st-chips">${SRC.map(([k, m, t, h]) => `<a class="st-chip" href="${h}"><img src="assets/img/badges/stat-${k}.webp" alt=""><span><b>${m}</b> ${t}</span></a>`).join("")}</div></div>
           </div></div>`; })()}
           <div class="grid stat-grid">
@@ -375,17 +382,17 @@
         </section>
 
         ${quickNav([
-          ["stars", "⭐", "Зірки", p.total], ["badges", "🏅", "Значки", got.size], ["cards", "🃏", "Герої", heroOpen ? 3 : 0],
-          ["understood", "🌗", "Зрозуміли", vOpen], ["friends", "💛", "Друзі", fOpen], ["artifacts", "💎", "Артефакти", aOpen],
-          ["crafts", "🛠️", "Витвори", store.get("crafts", []).length], ["secrets", "✨", "Секрети", p.secrets], ["stamps", "🧭", "Печатки", p.stamps],
+          ["stars", "assets/img/secrets/star.webp", "Зірки", p.total], ["badges", "assets/img/badges/badge-trio.webp", "Значки", got.size], ["cards", '<img class="bi hc-mini" src="assets/img/heroes/fin.jpg" alt="">', "Герої", heroOpen ? 3 : 0],
+          ["understood", "moon", "Зрозуміли", vOpen], ["friends", "heart", "Друзі", fOpen], ["artifacts", "gem", "Артефакти", aOpen],
+          ["crafts", "assets/img/lessons/forge-flask.webp", "Витвори", store.get("crafts", []).length], ["secrets", "sparkle", "Секрети", p.secrets], ["stamps", "compass", "Печатки", p.stamps],
         ])}
 
         <section class="section wrap" id="badges"><h2>Магічні значки · ${got.size} з ${BADGES.length}</h2>
           <div class="badge-grid">${BADGES.map((b) => { const on = got.has(b.id), [c, m] = b.pr(p), f = Math.min(c, m);
             return `<div class="mbadge${on ? " on" : ""}" title="${esc(b.desc)}">
-            <span class="mb-medal"><span class="mb-ico"><img src="${BIMG(b.id)}" alt="" loading="lazy"></span>${on ? "" : `<i class="mb-lock" aria-hidden="true">🔒</i>`}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>
+            <span class="mb-medal"><span class="mb-ico"><img src="${BIMG(b.id)}" alt="" loading="lazy"></span>${on ? "" : `<i class="mb-lock" aria-hidden="true">${BX("lock", "🔒")}</i>`}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small>
             ${on ? `<span class="mb-done">Здобуто!</span>` : `<span class="mb-prog" role="img" aria-label="Прогрес ${f} з ${m}"><i style="width:${m ? f / m * 100 : 0}%"></i></span><span class="mb-num">${f} / ${m}</span>`}</div>`; }).join("")}</div>
-          ${p.lessons >= p.lessonsMax ? `<p style="margin-top:16px"><a class="btn gold" href="school.html#lessons">🎓 Мій диплом школи «ШляхдоМрій»</a></p>` : ""}
+          ${p.lessons >= p.lessonsMax ? `<p style="margin-top:16px"><a class="btn gold" href="school.html#lessons">${BX("diploma", "🎓")} Мій диплом школи «ШляхдоМрій»</a></p>` : ""}
         </section>
 
         <section class="section wrap" id="cards"><h2>Картки героїв</h2>
@@ -399,8 +406,8 @@
           <p class="lead">Картка відкривається, щойно ти дочитаєш казку, де з'являється цей персонаж.</p>
           <div class="grid tgrid">${villains.map((v) => unlockedBy(v, read)
             ? (v.img
-              ? `<div class="card tcard villain-card">${transform(v)}<div class="body"><h3>${esc(v.name)}</h3><p><span class="arrow">${v.became ? "→ став:" : "→ у фіналі:"}</span> ${esc(v.became || v.fate || "")}</p><p><button class="btn ghost ba-btn" type="button" aria-pressed="false">✨ Зрозуміти</button></p></div></div>`
-              : `<div class="card tcard"><div class="body"><div class="tc-ico">🌗</div><h3>${esc(v.name)}</h3><p>${esc(v.essence)}</p>${v.became ? `<p><span class="arrow">→ став:</span> ${esc(v.became)}</p>` : ""}</div></div>`)
+              ? `<div class="card tcard villain-card">${transform(v)}<div class="body"><h3>${esc(v.name)}</h3><p><span class="arrow">${v.became ? "→ став:" : "→ у фіналі:"}</span> ${esc(v.became || v.fate || "")}</p><p><button class="btn ghost ba-btn" type="button" aria-pressed="false">${BI("sparkle")} Зрозуміти</button></p></div></div>`
+              : `<div class="card tcard"><div class="body"><div class="tc-ico">${BI("moon")}</div><h3>${esc(v.name)}</h3><p>${esc(v.essence)}</p>${v.became ? `<p><span class="arrow">→ став:</span> ${esc(v.became)}</p>` : ""}</div></div>`)
             : v.img
               ? (() => { const s0 = firstReadable(v); return `<div class="card tcard art-card locked"><img class="art-img veiled" src="${v.img}-before-s.jpg" alt="Закрита картка персонажа" loading="lazy"><span class="art-lock" aria-hidden="true">?</span><div class="body"><h3>${esc(v.name)}</h3><p>${s0 ? `Прочитай «<a href="read.html?id=${s0.id}">${esc(s0.title)}</a>», щоб відкрити картку.` : "Відкриється згодом."}</p></div></div>`; })()
               : lockCard(v)).join("")}</div>
@@ -410,7 +417,7 @@
           <div class="grid tgrid">${friends.map((v) => unlockedBy(v, read)
             ? (v.img
               ? `<div class="card tcard friend-card">${friendPic(v)}<div class="body"><h3>${esc(v.name)}</h3><p>${esc(v.who)}</p></div></div>`
-              : `<div class="card tcard"><div class="body"><div class="tc-ico">💛</div><h3>${esc(v.name)}</h3><p>${esc(v.who)}</p></div></div>`)
+              : `<div class="card tcard"><div class="body"><div class="tc-ico">${BI("heart")}</div><h3>${esc(v.name)}</h3><p>${esc(v.who)}</p></div></div>`)
             : v.img
               ? (() => { const s0 = firstReadable(v); return `<div class="card tcard friend-card locked"><div class="fr-pic"><img class="fr-pose veiled" src="${v.img}-pose-s.jpg" alt="Закрита картка друга" loading="lazy"><span class="art-lock" aria-hidden="true">?</span></div><div class="body"><h3>${esc(v.name)}</h3><p>${s0 ? `Прочитай «<a href="read.html?id=${s0.id}">${esc(s0.title)}</a>», щоб відкрити картку.` : "Відкриється згодом."}</p></div></div>`; })()
               : lockCard(v)).join("")}</div>
@@ -438,12 +445,12 @@
         </section>
 
         <section class="section wrap" id="stamps"><h2>Печатки місць · ${p.stamps} з ${p.stampsMax}</h2>
-          <p class="lead">Печатку дає чарівна іскорка ✨, захована на ілюстрації кожного місця. Відкрий місце на карті й знайди її!</p>
+          <p class="lead">Печатку дає чарівна іскорка ${BI("sparkle")}, захована на ілюстрації кожного місця. Відкрий місце на карті й знайди її!</p>
           <div class="collect-progress stamp-progress" role="img" aria-label="Зібрано ${p.stamps} з ${p.stampsMax} печаток"><i style="width:${p.stampsMax ? p.stamps / p.stampsMax * 100 : 0}%"></i></div>
           <div class="passport">${LOCS_ON_MAP().map((l, i) => { const v = stamps[l.id], d = typeof v === "number" && v > 1e12 ? new Date(v).toLocaleDateString("uk-UA", { day: "numeric", month: "short" }) : "";
             return `<a class="pstamp${v ? " on" : ""}" href="world.html#${l.id}" style="--r:${((i * 5 + 2) % 7) - 3}deg">
               <span class="ps-seal">${SEAL(l)}${v ? `<i class="ps-mark" aria-hidden="true">✓</i>` : `<i class="ps-lock" aria-hidden="true">?</i>`}</span>
-              <b>${esc(l.name)}</b><small>${v ? (d ? `печатка · ${d}` : "печатку отримано") : "знайди іскорку ✨"}</small><span class="ps-no">№ ${i + 1}</span></a>`; }).join("")}</div>
+              <b>${esc(l.name)}</b><small>${v ? (d ? `печатка · ${d}` : "печатку отримано") : `знайди іскорку ${BI("sparkle")}`}</small><span class="ps-no">№ ${i + 1}</span></a>`; }).join("")}</div>
           <p style="margin-top:28px"><button class="btn ghost" id="resetAll" type="button">↺ Почати все спочатку</button></p>
         </section>`;
       const cg = $("#crafts", main); if (cg) crafts.bind(cg, render);
@@ -461,7 +468,7 @@
 
   /* швидка навігація по розділах сторінки (липка панель .tnav під шапкою) */
   const quickNav = (items) => `<nav class="tnav" aria-label="Розділи сторінки"><div class="tnav-in">${items.map(([id, ic, t, n]) =>
-    `<a href="#${id}" data-sec="${id}"><span aria-hidden="true">${ic}</span> ${t}${n === undefined ? "" : `<b>${n}</b>`}</a>`).join("")}</div></nav>`;
+    `<a href="#${id}" data-sec="${id}"><span aria-hidden="true">${ICO(ic)}</span> ${t}${n === undefined ? "" : `<b>${n}</b>`}</a>`).join("")}</div></nav>`;
   function bindQuickNav(main) {
     // швидка навігація: плавний перехід і підсвічування розділу, який зараз на екрані
     const setHdr = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr-h", h.offsetHeight + "px"); };
@@ -513,7 +520,7 @@
   }
   function storyCard(s) {
     const st = readState(s);
-    const cover = s.cover ? `<img class="cover" src="${s.cover}" alt="" loading="lazy">` : `<div class="cover empty">${s.status === "no_text" ? "⏳" : "📜"}</div>`;
+    const cover = s.cover ? `<img class="cover" src="${s.cover}" alt="" loading="lazy">` : `<div class="cover empty">${s.status === "no_text" ? BI("clock") : IMGI("assets/img/secrets/page.webp")}</div>`;
     const n = readable(s) ? advNo(s) : 0;
     const badge = s.status === "no_text" ? "Скоро" : s.status === "manuscript" ? "Без ілюстрацій · " + seriesName(s.series) : seriesName(s.series);
     const tags = [s.conflict && `<span class="chip luna">${esc(s.conflict)}</span>`,
@@ -569,13 +576,13 @@
     main.innerHTML = `
       <section class="portal">
         ${PORTAL_SCENE}
-        ${PORTAL_SPOTS.map((p) => `<a class="spot" href="${p.href}" style="left:${p.x}%;top:${p.y}%"><span class="spot-ico">${p.icon}</span><span class="spot-t">${esc(p.t)}</span></a>`).join("")}
+        ${PORTAL_SPOTS.map((p) => `<a class="spot" href="${p.href}" style="left:${p.x}%;top:${p.y}%"><span class="spot-ico seal-spot"><img src="assets/img/stamps/stamp-${p.href.split("#")[1]}.webp" alt=""></span><span class="spot-t">${esc(p.t)}</span></a>`).join("")}
         <div class="portal-inner wrap">
           <p class="portal-name">${esc(C.world.name)}</p>
           <h1>Світ, де добро має силу</h1>
           <p class="portal-sub">Три друзі. Безліч пригод. Магія, що живе в кожному серці.</p>
           <div class="portal-cta">
-            <a class="btn gold" href="${lastS ? `read.html?id=${lastS.id}` : "read.html?id=A01"}">${lastS ? `${BI("read")} Продовжити «${esc(lastS.title)}»` : "✨ Почати пригоду"}</a>
+            <a class="btn gold" href="${lastS ? `read.html?id=${lastS.id}` : "read.html?id=A01"}">${lastS ? `${BI("read")} Продовжити «${esc(lastS.title)}»` : `${BI("sparkle")} Почати пригоду`}</a>
             <a class="btn glass" href="world.html"><img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Дослідити світ</a>
           </div>
           <div class="portal-heroes">${C.heroes.map((h, k) => `
@@ -591,7 +598,7 @@
         <div class="trio">${C.heroes.map((h) => { const st = HERO_STYLE[h.id];
           return `<a class="card trio-card" href="heroes.html#${h.id}" style="--c:${st.c};--cs:${st.cs}">
             <img class="cover" src="assets/img/heroes/${h.id}.jpg" alt="" loading="lazy">
-            <div class="body"><span class="chip ${st.chip}">${st.sym} ${esc(h.symbol)}</span><h3>${esc(h.name)}</h3>
+            <div class="body"><span class="chip ${st.chip}">${BI(st.si)} ${esc(h.symbol)}</span><h3>${esc(h.name)}</h3>
               <p>${esc(h.virtue)}. Артефакт: ${esc(h.artifact.replace(/\s*\(.*\)$/, ""))}.</p></div></a>`; }).join("")}</div>
       </section>
 
@@ -626,13 +633,13 @@
       ${L.length ? `<section class="section wrap">
         <p class="kicker">Магія</p>
         <h2>Спробуй магію сам</h2>
-        <p class="lead">Уроки школи «ШляхдоМрій» — це міні-ігри. За кожен пройдений урок — зірка. Зібрано: <b>${L.filter((l) => stars[l.id]).length} з ${L.length}</b> ⭐</p>
+        <p class="lead">Уроки школи «ШляхдоМрій» — це міні-ігри. За кожен пройдений урок — зірка. Зібрано: <b>${L.filter((l) => stars[l.id]).length} з ${L.length}</b> ${STAR}</p>
         <div class="grid magic-grid">${(() => { const SL = window.SVLessons, todo = L.filter((l) => !stars[l.id]); return (todo.length >= 3 ? todo : L).slice(0, 3).map((l) => {
           const ban = SL.lessonBanner(l), t = SL.TEACH[l.guide];
           return `<a class="card magic-card${stars[l.id] ? " done" : ""}" href="lesson.html?id=${l.id}">
           <div class="mc-pic">${ban ? `<img class="mc-ban" src="${ban}" alt="" loading="lazy">` : ""}${t ? `<img class="mc-teacher" src="${t.talk}" alt="" loading="lazy">` : ""}<span class="mc-skill">${esc(l.skill)}</span></div>
           <div class="body"><div class="magic-ico"><img src="${SL.lessonArt(l)}" alt="" loading="lazy"></div><h3>${esc(l.title)}</h3><p>${esc(l.teacher)}</p>
-            <span class="mc-go">${stars[l.id] ? "⭐ Пройдено · ще раз" : "Грати ▶"}</span></div></a>`; }).join(""); })()}</div>
+            <span class="mc-go">${stars[l.id] ? `${STAR} Пройдено · ще раз` : "Грати ▶"}</span></div></a>`; }).join(""); })()}</div>
         <p style="margin-top:18px"><a class="btn ghost" href="school.html#lessons">Усі уроки →</a></p>
       </section>` : ""}
 
@@ -671,27 +678,27 @@
   pages.heroes = function (main) {
     const hero = (h) => { const st = HERO_STYLE[h.id];
       const art = h.artifact.replace(/\s*\(.*\)$/, "");
-      const F = [["🐾", "Хто", h.species], ["🌅", "Походження", h.origin], ["👀", "Вигляд", h.look], ["⚡", "Сила", h.power, "hl"], ["💎", "Артефакт", h.artifact],
-        h.likes ? ["💛", "Любить", h.likes.join(", ")] : null, ["🌱", "Над чим працює", h.weakness, "grow"]].filter(Boolean);
+      const F = [["paw", "Хто", h.species], ["origin", "Походження", h.origin], ["look", "Вигляд", h.look], ["power", "Сила", h.power, "hl"], ["gem", "Артефакт", h.artifact],
+        h.likes ? ["likes", "Любить", h.likes.join(", ")] : null, ["sprout", "Над чим працює", h.weakness, "grow"]].filter(Boolean);
       return `<article class="card hero-card hc-${h.id}" id="${h.id}" style="--c:${st.c};--cs:${st.cs}">
         <button class="flip-scene" type="button" aria-pressed="false" aria-label="${esc(h.name)}: показати артефакт «${esc(art)}»">
           <span class="flipper">
             <span class="face front hc-front"><img class="hc-pic" src="assets/img/heroes/${h.id}.jpg" data-alive="assets/img/heroes/${h.id}-alive.webp" alt="${esc(h.name)}" loading="lazy">
               <span class="hc-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hc-sheen" aria-hidden="true"></span>
-              <span class="hc-plate"><b>${esc(h.name)}</b><small>${st.sym} ${esc(h.symbol)}</small></span></span>
+              <span class="hc-plate"><b>${esc(h.name)}</b><small>${BI(st.si)} ${esc(h.symbol)}</small></span></span>
             <span class="face back"><span class="hc-rays" aria-hidden="true"></span><img class="hc-art" src="assets/img/heroes/${h.id}-artifact.jpg" data-alive="assets/img/heroes/${h.id}-artifact-alive.webp" alt="${esc(art)}" loading="lazy"><b>${esc(art)}</b></span>
           </span>
         </button>
-        <button class="flip-bar" type="button"><span class="to-art">${BI("sparkle")} Показати артефакт</span><span class="to-hero">${st.icon} Показати героя</span></button>
+        <button class="flip-bar" type="button"><span class="to-art">${BI("sparkle")} Показати артефакт</span><span class="to-hero"><img class="bi hc-mini" src="assets/img/heroes/${h.id}.jpg" alt=""> Показати героя</span></button>
         <div class="body">
         <div class="head"><div class="avatar"><img src="assets/img/heroes/${h.id}-artifact.jpg" alt="" loading="lazy"></div><div><h2>${esc(h.name)}</h2>
-          <span class="hc-virtue">${st.sym} ${esc(h.symbol)} · ${esc(h.virtue)}</span></div></div>
-        <div class="facts">${F.map(([ic, t, v, cls]) => `<div class="fact${cls ? " " + cls : ""}"><span class="f-ic" aria-hidden="true">${ic}</span><span><b>${t}</b>${esc(v)}</span></div>`).join("")}</div>
+          <span class="hc-virtue">${BI(st.si)} ${esc(h.symbol)} · ${esc(h.virtue)}</span></div></div>
+        <div class="facts">${F.map(([ic, t, v, cls]) => `<div class="fact${cls ? " " + cls : ""}"><span class="f-ic" aria-hidden="true">${/^[a-z]+$/.test(ic) ? BI(ic) : ic}</span><span><b>${t}</b>${esc(v)}</span></div>`).join("")}</div>
         </div></article>`; };
     const villain = (v) => `<div class="card villain-card">${transform(v)}<div class="body">
         <h3>${esc(v.name)}</h3><p>${esc(v.essence)}</p>
         ${v.became ? `<p><span class="arrow">→ став:</span> ${esc(v.became)}</p>` : ""}
-        ${v.img ? `<p><button class="btn ghost ba-btn" type="button" aria-pressed="false">✨ Зрозуміти</button></p>` : ""}
+        ${v.img ? `<p><button class="btn ghost ba-btn" type="button" aria-pressed="false">${BI("sparkle")} Зрозуміти</button></p>` : ""}
         <div class="chips">${(v.stories || (v.story ? [v.story] : [])).map(storyLink).join("")}</div></div></div>`;
     const np = byId(C.villains, "nanoput");
     const lc = (t) => t ? t[0].toLowerCase() + t.slice(1) : "";
@@ -705,7 +712,7 @@
             return st && readable(st) ? `<a href="read.html?id=${st.id}" title="Казка «${esc(st.title)}»">${esc(m[1])}</a>` : esc(m ? m[1] : f); }).join(", ")}.
             <b>Лігво:</b> ${esc(lc(np.lair))}. <b>Слабке місце:</b> ${esc(lc(np.weakness))}.</p>
           ${np.fate ? `<p><span class="arrow">→ у фіналі:</span> ${esc(np.fate)}</p>` : ""}
-          ${np.img ? `<p><button class="btn ghost ba-btn" type="button" aria-pressed="false">✨ Зрозуміти</button></p>` : ""}</div></div></section>
+          ${np.img ? `<p><button class="btn ghost ba-btn" type="button" aria-pressed="false">${BI("sparkle")} Зрозуміти</button></p>` : ""}</div></div></section>
       <section class="section wrap"><h2>Ті, кого вони зрозуміли</h2>
         <p class="lead">У СилаВолії ворогів не знищують. Кожна «темна» істота виявляється самотньою або не розуміє, що шкодить, — і змінюється.</p>
         <p class="hint">Потягни повзунок на картинці або натисни «Зрозуміти» — і побачиш, ким став кожен із них.</p>
@@ -794,13 +801,13 @@
               <g id="pins">${LOCS.map((l) => `
                 <g class="pin${l.map.x < 230 ? " edge-l" : l.map.x > 770 ? " edge-r" : ""}" data-id="${l.id}" transform="translate(${l.map.x} ${l.map.y})" tabindex="0" role="button" aria-label="${esc(l.name)}">
                   <circle class="halo" r="34"/><circle class="dot" r="25"/>
-                  <text class="ico" y="9" text-anchor="middle">${l.map.icon}</text>
+                  <image class="ico-img" href="${SIMG(l)}" x="-22" y="-22" width="44" height="44"/>
                   <g class="stamp-badge"><circle cx="20" cy="-20" r="11"/><text x="20" y="-15" text-anchor="middle">✓</text></g>
                   <text class="lbl" y="${l.map.y > 440 ? -30 : 40}" text-anchor="middle">${esc(l.name)}</text>
                 </g>`).join("")}</g>
             </svg>
           </figure>
-          <p class="map-pan-hint">👆 Гортай карту пальцем вліво-вправо</p>
+          <p class="map-pan-hint">${BX("swipe", "👆")} Гортай карту пальцем вліво-вправо</p>
         </div>
         <div class="wrap"><aside class="map-panel card" id="panel" aria-live="polite"></aside></div>
       </section>
@@ -831,9 +838,9 @@
         <p>У СилаВолії ${LOCS.length} чарівних місць. Обери будь-яке на карті — і зазирни всередину.</p>
         <h3>Печатки дослідника</h3>
         <div class="collect-progress" role="img" aria-label="Зібрано ${n} з ${LOCS.length}"><i style="width:${n / LOCS.length * 100}%"></i></div>
-        <p><b>${n} з ${LOCS.length}</b>${n === LOCS.length ? " — 🎉 печатки всіх місць зібрано! СилаВолію досліджено." : " — у кожному місці на ілюстрації сховано чарівну іскорку."}</p>
-        ${n === LOCS.length ? `<p><button class="btn gold" type="button" id="aliveBtn">${store.get("mapAlive", false) ? `<img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Звичайна карта` : "✨ Оживити карту"}</button></p><p class="hint">Або натисни на чарівний кристал-ромб угорі рамки карти.</p>` : ""}
-        ${n ? `<div class="chips">${LOCS.filter((l) => st[l.id]).map((l) => `<a class="chip crash" href="#${l.id}">${l.map.icon} ${esc(l.name)}</a>`).join("")}</div>` : ""}
+        <p><b>${n} з ${LOCS.length}</b>${n === LOCS.length ? " — печатки всіх місць зібрано! СилаВолію досліджено." : " — у кожному місці на ілюстрації сховано чарівну іскорку."}</p>
+        ${n === LOCS.length ? `<p><button class="btn gold" type="button" id="aliveBtn">${store.get("mapAlive", false) ? `<img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Звичайна карта` : `${BI("sparkle")} Оживити карту`}</button></p><p class="hint">Або натисни на чарівний кристал-ромб угорі рамки карти.</p>` : ""}
+        ${n ? `<div class="chips">${LOCS.filter((l) => st[l.id]).map((l) => `<a class="chip crash" href="#${l.id}"><img class="bi" src="${SIMG(l)}" alt=""> ${esc(l.name)}</a>`).join("")}</div>` : ""}
         <p class="hint">Підказка: Лимонадна річка тече від Сирних гір через усю країну до моря.</p></div>`;
       const ab = $("#aliveBtn", panel); if (ab) ab.addEventListener("click", () => toggleAlive());
       syncGem();
@@ -853,7 +860,7 @@
     function toggleAlive() {
       if (!allStamped()) {
         const left = LOCS.length - LOCS.filter((l) => stamps()[l.id]).length;
-        celebrate("💎", "Чарівний кристал", "Карта ще спить", `Збери печатки всіх місць СилаВолії — і кристал оживить карту. Залишилося печаток: ${left}.`, `${LOCS.length - left} з ${LOCS.length} печаток`);
+        celebrate("💎", "Чарівний кристал", "Карта ще спить", `Збери печатки всіх місць СилаВолії — і кристал оживить карту. Залишилося печаток: ${left}.`, `${LOCS.length - left} з ${LOCS.length} печаток`, null, "assets/img/secrets/crystal.webp");
         return;
       }
       store.set("mapAlive", !store.get("mapAlive", false));
@@ -893,9 +900,9 @@
       scene.innerHTML = `
         <div class="scene-hero">
           ${art ? `<img src="${art.small || art.src}" ${art.small ? `srcset="${art.small} 700w, ${art.src} 1400w" sizes="100vw"` : ""} alt="Ілюстрація: ${esc(l.name)}">`
-                : `<div class="scene-fallback">${l.map.icon}</div>`}
+                : `<div class="scene-fallback"><img src="${SIMG(l)}" alt="" style="width:120px;height:120px"></div>`}
           <div class="scene-shade"></div>
-          ${got ? "" : `<button class="spark" type="button" style="left:${sx}%;top:${sy}%" aria-label="Чарівна іскорка — печатка місця «${esc(l.name)}»">✨</button>`}
+          ${got ? "" : `<button class="spark" type="button" style="left:${sx}%;top:${sy}%" aria-label="Чарівна іскорка — печатка місця «${esc(l.name)}»"><img src="assets/img/icons/icon-sparkle.webp" alt=""></button>`}
           <div class="scene-title wrap">
             <p class="kicker">Місце ${idx + 1} з ${LOCS.length}${got ? " · ✓ печатку отримано" : ""}</p>
             <h1><span class="st-seal${got ? " on" : ""}">${SEAL(l)}</span> ${esc(l.name)}</h1>
@@ -924,7 +931,7 @@
               ${ss.length ? (() => { const rd = store.get("read", {});
                 return `<h2 class="adv-h">${BI("read")} Пригоди тут <small>${ss.length}</small></h2><div class="scene-stories adv-list">${ss.map((s) => { const ok = readable(s), done = !!rd[s.id];
                 return `<a class="adv${done ? " done" : ""}${ok ? "" : " soon"}" ${ok ? `href="read.html?id=${s.id}"` : ""}>
-                  <span class="adv-cover">${s.cover ? `<img src="${s.cover}" alt="" loading="lazy">` : `<span class="mini-empty">📜</span>`}${done ? `<i class="adv-ok" aria-label="Прочитано">✓</i>` : ""}</span>
+                  <span class="adv-cover">${s.cover ? `<img src="${s.cover}" alt="" loading="lazy">` : `<span class="mini-empty"><img src="assets/img/secrets/page.webp" alt=""></span>`}${done ? `<i class="adv-ok" aria-label="Прочитано">✓</i>` : ""}</span>
                   <span class="adv-t"><b>${esc(s.title)}</b>${s.lesson ? `<q>${BI("sparkle")}${esc(s.lesson)}</q>` : ""}
                     <span class="adv-meta">${ok ? `<small>${BI("clock")} ≈ ${readMinutes(s)} хв</small><span class="adv-go">${done ? "Ще раз" : "Читати"} ▶</span>` : "<small>скоро</small>"}</span></span></a>`; }).join("")}</div>`; })() : ""}
             </div>
@@ -943,11 +950,11 @@
                 return `<div class="card meet-card"><div class="body"><h3>Кого тут зустріти</h3><div class="meet-list">${who.map((v) => {
                   const bad = vill.has(v.id), open = !!unlockedBy(v, rd), pic = v.img ? `${v.img}-${bad ? (open ? "after" : "before") : "pose"}-s.jpg` : "";
                   return `<a class="meet${bad ? " m-vil" : " m-fr"}${open ? "" : " locked"}" href="treasures.html#${bad ? "understood" : "friends"}">
-                    <span class="m-pic">${pic ? `<img src="${pic}" alt="" loading="lazy">` : `<i>${bad ? "🌗" : "💛"}</i>`}${open ? "" : `<b class="m-q" aria-hidden="true">?</b>`}</span>
-                    <span class="m-t"><b>${esc(v.name)}</b><small>${open ? (bad ? "🌗 уже зрозуміли" : "💛 друг") : "прочитай казку — і познайомишся"}</small></span></a>`; }).join("")}</div></div></div>`; })() : ""}
+                    <span class="m-pic">${pic ? `<img src="${pic}" alt="" loading="lazy">` : `<i>${BI(bad ? "moon" : "heart")}</i>`}${open ? "" : `<b class="m-q" aria-hidden="true">?</b>`}</span>
+                    <span class="m-t"><b>${esc(v.name)}</b><small>${open ? (bad ? `${BI("moon")} уже зрозуміли` : `${BI("heart")} друг`) : "прочитай казку — і познайомишся"}</small></span></a>`; }).join("")}</div></div></div>`; })() : ""}
               ${arts.length ? `<div class="card"><div class="body"><h3>Артефакти</h3><div class="art-thumbs">${arts.map((a) => a.img
                 ? `<a class="art-thumb" href="${a.img}.jpg" data-art="${a.id}">${artImg(a)}<span>${esc(a.name)}</span></a>`
-                : `<span class="chip crash">✨ ${esc(a.name)}</span>`).join("")}</div></div></div>` : ""}
+                : `<span class="chip crash">${BI("gem")} ${esc(a.name)}</span>`).join("")}</div></div></div>` : ""}
             </aside>
           </div>
           <p class="scene-back"><a class="btn gold" href="#" data-back><img class="bi" src="assets/img/nav/nav-world-b.webp" alt=""> Повернутися на карту</a></p>
@@ -976,7 +983,7 @@
         sp.classList.add("got");
         const n = LOCS.filter((x) => st[x.id]).length;
         celebrate(l.map.icon, "Печатка дослідника!", l.name,
-          n === LOCS.length ? "🎉 Печатки всіх місць СилаВолії зібрано! Повернись до карти й натисни на чарівний кристал-ромб угорі рамки — карта оживе!" : `Печатка місця «${l.name}» тепер у твоїй колекції.`,
+          n === LOCS.length ? "Печатки всіх місць СилаВолії зібрано! Повернись до карти й натисни на чарівний кристал-ромб угорі рамки — карта оживе!" : `Печатка місця «${l.name}» тепер у твоїй колекції.`,
           `${n} з ${LOCS.length} печаток`, null, SIMG(l));
         refreshCounters(); checkBadges();
         setTimeout(() => openScene(l.id, false), 650);
@@ -1046,12 +1053,12 @@
         const rank = R.reduce((k, r) => (pct >= r[0] ? r[1] : k), R[0][1]);
         return `<div class="lib-progress card shelf-card"><div class="body">
         <div class="shelf-top">
-          <div class="shelf-count"><img src="assets/img/badges/stat-read.webp" alt=""><div><small>Печатки читача</small><b>${nRead}<span> / ${all.length}</span></b><em>🏅 ${rank}</em></div></div>
+          <div class="shelf-count"><img src="assets/img/badges/stat-read.webp" alt=""><div><small>Печатки читача</small><b>${nRead}<span> / ${all.length}</span></b><em><img class="bi" src="assets/img/badges/badge-reader1.webp" alt=""> ${rank}</em></div></div>
           ${nextUp ? `<a class="shelf-next" href="read.html?id=${nextUp.id}">${nextUp.cover ? `<img src="${nextUp.cover}" alt="" loading="lazy">` : ""}
             <span><small>${nRead ? "Наступна непрочитана" : "Почни з першої"}</small><b>«${esc(nextUp.title)}»</b><i>Читати ▶</i></span></a>`
-                   : `<span class="shelf-done">🎉 Усі казки прочитано!</span>`}
+                   : `<span class="shelf-done">${BI("sparkle")} Усі казки прочитано!</span>`}
         </div>
-        <div class="shelf" role="img" aria-label="Прочитано ${nRead} з ${all.length}">${all.map((st, k) => `<a class="spine${readMap[st.id] ? " on" : ""}" href="read.html?id=${st.id}" title="${esc(st.title)}" style="--h:${78 + ((k * 37) % 23)}%;--sc:${["#e98bb0", "#8f78d6", "#5fb3a0", "#f0b838", "#6aa8e0", "#e9946b"][k % 6]}"></a>`).join("")}</div>
+        <div class="rshelf" role="img" aria-label="Прочитано ${nRead} з ${all.length}">${all.map((st, k) => `<a class="spine${readMap[st.id] ? " on" : ""}" href="read.html?id=${st.id}" title="${esc(st.title)}" style="--h:${78 + ((k * 37) % 23)}%;--sc:${["#e98bb0", "#8f78d6", "#5fb3a0", "#f0b838", "#6aa8e0", "#e9946b"][k % 6]}"></a>`).join("")}</div>
       </div></div>`; })()}
       ${reading.length ? `<h2 class="series-title">Продовжити читання</h2><div class="grid">${reading.map(storyCard).join("")}</div>` : ""}
       <div class="filters" role="group" aria-label="Серії">
@@ -1090,10 +1097,10 @@
         <p class="lead">Друковані книжки серії СилаВолія — яскраві ілюстрації, якісний папір і казковий світ, який можна тримати в долонях. Замовляй — і Фін, Краш та Луна прийдуть до тебе додому!</p>
         <div class="filters" role="group" aria-label="Показати">
           <button data-f="all">Усі книжки</button><button data-f="yes">В наявності</button><button data-f="soon">Незабаром</button>
-          <button class="btn cart-btn" id="openCart" type="button">🛒 Кошик <b id="cartN">0</b></button>
+          <button class="btn cart-btn" id="openCart" type="button"><img class="bi" src="assets/img/nav/nav-shop-b.webp" alt=""> Кошик <b id="cartN">0</b></button>
         </div>
         <div class="grid" id="books"></div></section>
-      <section class="section wrap"><div class="grid perks">${S.perks.map(([i, t, d]) => `<div class="card"><div class="body"><div class="lesson-icon">${i}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join("")}</div>
+      <section class="section wrap"><div class="grid perks">${S.perks.map(([i, t, d]) => `<div class="card"><div class="body"><div class="lesson-icon">${{ "🚀": BX("delivery", "🚀"), "🎁": BX("gift", "🎁"), "📖": BI("read"), "💌": BX("letter", "💌") }[i] || i}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></div>`).join("")}</div>
         <p class="hint" style="text-align:center">Питання: <a href="mailto:${esc(S.contacts.email)}">${esc(S.contacts.email)}</a></p></section>
       <dialog class="cart-dlg" id="cart"><form method="dialog" class="body" id="cartForm"></form></dialog>`;
     const grid = $("#books", main), dlg = $("#cart", main), form = $("#cartForm", main);
@@ -1110,7 +1117,7 @@
           ${b.badge || !b.available ? `<span class="ribbon${b.available ? "" : " soon"}">${esc(b.available ? b.badge : "Незабаром")}</span>` : ""}
           <div class="body"><h3>${esc(b.title)}</h3><p>${esc(b.desc)}</p>
             ${b.moral ? `<p class="lesson">${esc(b.moral)}</p>` : ""}
-            <div class="chips"><span class="chip">${BI("pages")} ${b.pages} стор.</span><span class="chip crash">👧 ${esc(b.age)} років</span>
+            <div class="chips"><span class="chip">${BI("pages")} ${b.pages} стор.</span><span class="chip crash">${BX("age", "👧")} ${esc(b.age)} років</span>
               ${s && readable(s) ? `<a class="chip luna" href="read.html?id=${s.id}">${BI("read")} Читати онлайн</a>` : ""}</div>
             <div class="buy">${b.available
               ? `<b class="price">${price(b.price)}</b>${q
@@ -1131,9 +1138,9 @@
     }
     function openCart() {
       const items = books.filter((b) => cart[b.story]);
-      form.innerHTML = `<div class="dlg-head"><h2>🛒 Кошик</h2><button class="icon-btn" value="close" aria-label="Закрити">✕</button></div>
+      form.innerHTML = `<div class="dlg-head"><h2><img class="bi" src="assets/img/nav/nav-shop-b.webp" alt=""> Кошик</h2><button class="icon-btn" value="close" aria-label="Закрити">✕</button></div>
         ${items.length ? `<ul class="cart-list">${items.map((b) => `<li><span>${esc(b.title)} × ${cart[b.story]}</span><b>${price(b.price * cart[b.story])}</b></li>`).join("")}</ul>
-          <p class="cart-total">Разом: <b>${price(total())}</b></p><p class="hint">💡 ${esc(S.payment_note)}</p>
+          <p class="cart-total">Разом: <b>${price(total())}</b></p><p class="hint">${BI("hint")} ${esc(S.payment_note)}</p>
           <label>Ім'я *<input name="name" required autocomplete="name"></label>
           <label>Телефон *<input name="phone" required type="tel" autocomplete="tel"></label>
           <label>Спосіб доставки<select name="delivery"><option>Нова Пошта</option><option>Укрпошта</option><option>Самовивіз</option></select></label>
@@ -1143,7 +1150,7 @@
           <div class="chips" style="gap:10px">
             ${S.contacts.telegram ? `<button class="btn" type="button" data-m="tg">✈️ Telegram</button>` : ""}
             ${S.contacts.viber ? `<button class="btn" type="button" data-m="viber">📲 Viber</button>` : ""}
-            ${S.contacts.email ? `<button class="btn ghost" type="button" data-m="mail">✉️ Пошта</button>` : ""}
+            ${S.contacts.email ? `<button class="btn ghost" type="button" data-m="mail">${BX("letter", "✉️")} Пошта</button>` : ""}
           </div>`
         : `<p>Кошик порожній. Обери книжку, яка «в наявності».</p>`}`;
       form.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
@@ -1163,10 +1170,10 @@
 
   /* місця школи на ілюстрації → уроки, що там відбуваються */
   const SCHOOL_SPOTS = [
-    { x: 13, y: 30, icon: "📚", t: "Бібліотека з літаючими книгами", lesson: "riddles" },
-    { x: 24, y: 40, icon: "🌿", t: "Похмура Оранжерея", lesson: "faith" },
-    { x: 50, y: 14, icon: "🔔", t: "Вежа з Дзвоном-Всезнайком", lesson: "potion" },
-    { x: 71, y: 44, icon: "💎", t: "Зала з Магічним Кристалом", lesson: "exam" },
+    { x: 13, y: 30, icon: "📚", img: "assets/img/lessons/riddles-book-happy.webp", t: "Бібліотека з літаючими книгами", lesson: "riddles" },
+    { x: 24, y: 40, icon: "🌿", img: "assets/img/lessons/faith-plant-bloom.webp", t: "Похмура Оранжерея", lesson: "faith" },
+    { x: 50, y: 14, icon: "🔔", img: "assets/img/secrets/bell.webp", t: "Вежа з Дзвоном-Всезнайком", lesson: "potion" },
+    { x: 71, y: 44, icon: "💎", img: "assets/img/secrets/crystal.webp", t: "Зала з Магічним Кристалом", lesson: "exam" },
   ];
   /* нагорода за серію «Школа «ШляхдоМрій»»: зірочка на воротах оживляє школу */
   const SCHOOL_BOOKS = () => D.stories.filter((s) => s.series === "B" && readable(s));
@@ -1183,13 +1190,13 @@
           <img src="assets/img/school-s.jpg" srcset="assets/img/school-s.jpg 800w, assets/img/school.jpg 1600w" sizes="(max-width: 1120px) 100vw, 1088px"
             alt="Школа «ШляхдоМрій»: вежа-бібліотека з літаючими книгами, оранжерея, водоспад, вежа з дзвоном, зала з Магічним Кристалом; біля веселкової брами — Фін, Краш і Луна" width="1600" height="893">
           <img class="school-alive" alt="" hidden>
-          ${SCHOOL_SPOTS.map((p) => `<a class="spot" href="lesson.html?id=${p.lesson}" style="left:${p.x}%;top:${p.y}%"><span class="spot-ico">${p.icon}</span><span class="spot-t">${esc(p.t)}</span></a>`).join("")}
+          ${SCHOOL_SPOTS.map((p) => `<a class="spot" href="lesson.html?id=${p.lesson}" style="left:${p.x}%;top:${p.y}%"><span class="spot-ico seal-spot lesson-spot"><img src="${p.img}" alt=""></span><span class="spot-t">${esc(p.t)}</span></a>`).join("")}
           <button class="gate-star" type="button" style="left:60.4%;top:68.9%"></button>
         </figure>
         <h1>Школа «ШляхдоМрій»</h1><p class="lead">${esc(sch.desc)}.</p>
         <p><b>У школі є:</b> ${esc(sch.places.join(", "))}.</p></section>
-      ${quickNav([["about", "🏫", "Школа"], ["lessons", "🎓", "Уроки", `${lessonsDone}/${LS.length}`], ["diploma", "📜", "Диплом"],
-        ["stories", "📖", "Історії", list.length], ["math", "🧮", "Арифметика", D.games.filter((g) => g.group === "math").length], ["games", "🎮", "Ігри", D.games.filter((g) => (g.group || "adventure") === "adventure").length]])}
+      ${quickNav([["about", "assets/img/nav/nav-school-b.webp", "Школа"], ["lessons", "assets/img/lessons/lesson-star.webp", "Уроки", `${lessonsDone}/${LS.length}`], ["diploma", BX("diploma", "📜"), "Диплом"],
+        ["stories", "read", "Історії", list.length], ["math", BX("abacus", "🧮"), "Арифметика", D.games.filter((g) => g.group === "math").length], ["games", BX("games", "🎮"), "Ігри", D.games.filter((g) => (g.group || "adventure") === "adventure").length]])}
       <section class="section wrap" id="lessons"></section>
       <section class="section wrap" id="stories"><h2>Шкільні історії</h2><div class="grid">${list.map(storyCard).join("")}</div></section>
       <section class="section wrap" id="math"><h2>Ментальна арифметика</h2>
@@ -1216,7 +1223,7 @@
         const next = left[0];
         celebrate("⭐", "Чарівна зірочка", "Ворота ще сплять",
           `Прочитай усі казки серії «Школа «ШляхдоМрій»» — і зірочка оживить школу. Залишилось: ${left.map((s) => "«" + s.title + "»").join(", ")}.`,
-          `${all - left.length} з ${all} казок`, [`read.html?id=${next.id}`, "Читати далі"]);
+          `${all - left.length} з ${all} казок`, [`read.html?id=${next.id}`, "Читати далі"], "assets/img/secrets/star.webp");
         return;
       }
       store.set("schoolAlive", !store.get("schoolAlive", false)); syncSchool();
@@ -1263,16 +1270,16 @@
       const nRead = order.filter((x) => readMap[x.id]).length;
       const solved = !!store.get("quiz", {})[s.id];
       return `<div class="the-end page-enter"><h1>Кінець 🌈</h1>
-        <div class="reward"><span class="reward-seal">📜</span><div><b>Печатка читача!</b><br>Прочитано казок: ${nRead} з ${order.length}</div></div>
+        <div class="reward"><span class="reward-seal"><img src="assets/img/badges/badge-reader1.webp" alt=""></span><div><b>Печатка читача!</b><br>Прочитано казок: ${nRead} з ${order.length}</div></div>
         <div class="guide" style="--c:${HERO_STYLE[guide.id].c}"><img src="assets/img/heroes/${guide.id}.jpg" alt="${esc(guide.name)}">
           <p class="bubble"><b>${esc(guide.name)}:</b> ${esc(SAY[guide.id])}</p></div>
         ${villain && villain.became ? `<p>${esc(villain.name)} → ${esc(villain.became)}</p>` : ""}
         ${quiz && quiz.length > 1 ? `<div class="end-task card${solved ? " solved" : ""}"><div class="body">
           <p class="kicker">Завдання після казки</p><h3>Яка мораль цієї казки?</h3>
           <div class="end-opts">${quiz.map((o) => `<button type="button" class="answer${solved && o === s.lesson ? " right" : ""}" ${solved ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
-          <p class="end-fb" aria-live="polite">${solved ? "⭐ Завдання виконано!" : ""}</p></div></div>`
+          <p class="end-fb" aria-live="polite">${solved ? `${STAR} Завдання виконано!` : ""}</p></div></div>`
         : s.lesson ? `<div class="moral"><b>Мораль:</b> ${esc(s.lesson)}</div>` : ""}
-        ${loc ? `<p><a class="chip crash" href="world.html#${loc.id}">${loc.map ? loc.map.icon : "🗺️"} Побувати в місці: ${esc(loc.name)}</a></p>` : ""}
+        ${loc ? `<p><a class="chip crash" href="world.html#${loc.id}"><img class="bi" src="${SIMG(loc)}" alt=""> Побувати в місці: ${esc(loc.name)}</a></p>` : ""}
         <div class="actions">
           <button class="btn ghost" id="again">↺ Читати знову</button>
           ${next ? `<a class="btn" href="read.html?id=${next.id}">Далі: «${esc(next.title)}» →</a>` : ""}
@@ -1331,7 +1338,7 @@
           if (s.series === "B" && !schoolBooksLeft().length)
             setTimeout(() => celebrate("🏫", "Серію прочитано!", "Школа «ШляхдоМрій»",
               "Усі казки про школу прочитано! Тепер натисни на зірочку на воротах школи — і школа оживе.",
-              `${SCHOOL_BOOKS().length} з ${SCHOOL_BOOKS().length} казок`, ["school.html", "До школи"]), 900);
+              `${SCHOOL_BOOKS().length} з ${SCHOOL_BOOKS().length} казок`, ["school.html", "До школи"], "assets/img/nav/nav-school-b.webp"), 900);
         }
         root.innerHTML = endPage();
         burst({ confetti: true, emojis: ["📖", "⭐"], count: 60 });
@@ -1343,7 +1350,7 @@
             root.querySelectorAll(".end-opts .answer").forEach((x) => { x.disabled = true; x.classList.toggle("right", x === b); });
             const q = store.get("quiz", {}); q[s.id] = Date.now(); store.set("quiz", q);
             $(".end-task", root).classList.add("solved");
-            fb.textContent = "⭐ Правильно! Завдання виконано.";
+            fb.innerHTML = `${STAR} Правильно! Завдання виконано.`;
             burst({ emojis: ["⭐", "🦉", "💛"], count: 28, y: 0.7 });
             checkBadges();
           } else {
@@ -1407,7 +1414,7 @@
     const focusBtn = $("#focus");
     function setFocus(on) {
       document.body.classList.toggle("focus", on);
-      if (focusBtn) { focusBtn.setAttribute("aria-pressed", String(on)); focusBtn.textContent = on ? "☀️" : "🌙"; }
+      if (focusBtn) { focusBtn.setAttribute("aria-pressed", String(on)); focusBtn.innerHTML = BI(on ? "sun" : "moon"); }
       store.set("focus", on);
     }
     if (focusBtn) { focusBtn.addEventListener("click", () => setFocus(!document.body.classList.contains("focus"))); setFocus(store.get("focus", false)); }
@@ -1577,7 +1584,7 @@
     return { SHAPES, HUES, POWERS, autoName, make, norm, list, save, card, open, bind, gallery, prompt };
   })();
 
-  window.SV = { D, C, $, esc, byId, story, readable, store, pages, storyCard, HERO_STYLE, checkBadges, refreshCounters, crafts, burst };
+  window.SV = { BI, BX, STAR, D, C, $, esc, byId, story, readable, store, pages, storyCard, HERO_STYLE, checkBadges, refreshCounters, crafts, burst };
 
   /* ---------- запуск ---------- */
   document.addEventListener("DOMContentLoaded", () => {
