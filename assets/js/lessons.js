@@ -847,7 +847,7 @@
           <div class="eg-panel">
             <div class="eg-hud"><span>Подія <b id="ei">1</b> / ${items.length}</span><span><img class="eg-hgear" src="${LIMG("emotion-gear")}" alt=""> <b id="er">0</b> / ${NEED}</span></div>
             <div class="eg-sign" id="sign"></div>
-            <div class="eg-legend" id="leg">${keys.map((k) => `<button type="button" class="eg-chip" data-k="${k}" style="--c:${EG[k]}">${FEEL[k]}</button>`).join("")}</div>
+            <div class="eg-legend" id="leg">${keys.map((k) => `<button type="button" class="eg-chip" data-k="${k}" style="--c:${EG[k]}"><img src="${LIMG("feel-" + k)}" alt=""><span>${FEEL[k].split(" ")[1]}</span></button>`).join("")}</div>
             <div id="efb" aria-live="polite"></div><div class="qnext" id="enx"></div>
           </div>
         </div>`;
@@ -857,7 +857,7 @@
       function ask() {
         const [sit] = items[i];
         $("#ei", area).textContent = i + 1;
-        sign.innerHTML = `<p class="question">${esc(sit)}</p><p class="eg-ask">Яке це почуття? Торкнись сектора годинника або назви нижче.</p>`;
+        sign.innerHTML = `<p class="question">${esc(sit)}</p><p class="eg-ask">Яке це почуття? Обери кнопку чи сектор.</p>`;
         sign.classList.remove("in"); void sign.offsetWidth; sign.classList.add("in");
         efb.innerHTML = ""; enx.innerHTML = ""; busy = false;
         clk.classList.remove("solved", "fail"); area.querySelectorAll(".eg-sec, .eg-chip").forEach((x) => x.classList.remove("pick", "right", "wrong"));
