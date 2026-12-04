@@ -1323,12 +1323,37 @@
       const timer = setTimeout(done, 900);
       flipEnd = done;
     }
+    /* ---------- розворот книжки (як у Gemini Storybook): ілюстрація ліворуч, текст праворуч ---------- */
+    const spreadMQ = matchMedia("(min-width: 761px) and (min-height: 560px)");
+    const noCorner = (h) => h.replace(/<button class="page-corner[^"]*"[^>]*><\/button>/g, "");
+    // перегортається лише половина: вперед — правий аркуш лягає ліворуч (на звороті — нова ілюстрація), назад — навпаки
+    function flipSpread(oldPic, oldTxt, dir) {
+      if (flipEnd) flipEnd();
+      const pg = root.querySelector(".page.spread"), np = pg && $(".sp-pic", pg), nt = pg && $(".sp-txt", pg);
+      if (!np || !nt || calm()) return;
+      pg.classList.remove("page-enter");
+      const rr = root.getBoundingClientRect();
+      const box = (el) => { const r = el.getBoundingClientRect(); return `left:${r.left - rr.left}px;top:${r.top - rr.top}px;width:${r.width}px;height:${r.height}px`; };
+      const ghost = (h) => `<div class="page spread sp-ghost">${h}</div>`;
+      const newPic = noCorner(np.outerHTML), newTxt = noCorner(nt.outerHTML), fwd = dir > 0;
+      const stage = document.createElement("div");
+      stage.className = "sp-stage " + (fwd ? "fwd" : "back");
+      stage.innerHTML = fwd
+        ? `<div class="sp-cover" style="${box(np)}">${ghost(oldPic)}</div><div class="sp-leaf" style="${box(nt)}"><div class="sp-face front">${ghost(oldTxt)}</div><div class="sp-face rear">${ghost(newPic)}</div></div>`
+        : `<div class="sp-cover" style="${box(nt)}">${ghost(oldTxt)}</div><div class="sp-leaf" style="${box(np)}"><div class="sp-face front">${ghost(oldPic)}</div><div class="sp-face rear">${ghost(newTxt)}</div></div>`;
+      root.append(stage); root.classList.add("flipping"); rustle();
+      const done = () => { clearTimeout(timer); stage.remove(); root.classList.remove("flipping"); flipEnd = null; };
+      const timer = setTimeout(done, 950);
+      flipEnd = done;
+    }
     function render(dir) {
-      const oldHTML = dir ? root.innerHTML.replace(/<button class="page-corner"[^>]*><\/button>/g, "") : "", oldH = root.offsetHeight;
+      const oldSp = dir && root.querySelector(".page.spread");
+      const oldPic = oldSp ? noCorner($(".sp-pic", oldSp).outerHTML) : "", oldTxt = oldSp ? noCorner($(".sp-txt", oldSp).outerHTML) : "";
+      const oldHTML = dir ? noCorner(root.innerHTML) : "", oldH = root.offsetHeight;
       stopSpeech();
       const prog = $(".progress i");
       prog.style.width = ((i + 1) / total * 100) + "%";
-      $("#count").textContent = `${Math.min(i + 1, total - 1)} / ${total - 1}`;
+      $("#count").textContent = i === 0 ? "Обкладинка" : i === total - 1 ? "Кінець" : `${i} / ${total - 2}`;
       $("#prev").disabled = i === 0;
       $("#next").disabled = i === total - 1;
       if (i === total - 1) {
@@ -1360,10 +1385,11 @@
         }));
       } else {
         const p = s.pages[i];
-        const cls = ["page", "page-enter", p.img ? "has-img" : "text-only", p.text.length ? "has-text" : "cover-only", i === 0 ? "first" : ""].join(" ").trim();
+        const sp = i > 0 && p.img && p.text.length && spreadMQ.matches;
+        const cls = (sp ? ["page", "page-enter", "spread"] : ["page", "page-enter", p.img ? "has-img" : "text-only", p.text.length ? "has-text" : "cover-only", i === 0 ? "first" : ""]).join(" ").trim();
         root.innerHTML = `<div class="${cls}" style="--dir:${dir < 0 ? "-30px" : "30px"}">
-          ${p.img ? `<div class="pic"><img src="${i === 0 ? p.img : p.img_s || p.img}" ${p.img_s && i > 0 ? `srcset="${p.img_s} 700w, ${p.img} 1400w" sizes="(max-width: 760px) 92vw, 50vw"` : ""} alt="${i === 0 ? "Обкладинка" : "Ілюстрація, сторінка " + i}"></div>` : ""}
-          ${p.text.length ? `<div class="txt" style="--fs:${fs}rem">${p.text.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
+          ${p.img ? `<div class="pic${sp ? " sp-pic" : ""}"><img src="${i === 0 ? p.img : p.img_s || p.img}" ${p.img_s && i > 0 ? `srcset="${p.img_s} 700w, ${p.img} 1400w" sizes="(max-width: 760px) 92vw, 50vw"` : ""} alt="${i === 0 ? "Обкладинка" : "Ілюстрація, сторінка " + i}"></div>` : ""}
+          ${p.text.length ? `<div class="txt${sp ? " sp-txt" : ""}" style="--fs:${fs}rem">${p.text.map((t) => `<p>${esc(t)}</p>`).join("")}${sp ? `<span class="sp-no">${i}</span>` : ""}</div>` : ""}
         </div>`;
         const np = s.pages[i + 1];
         const pic = $(".pic img", root);
@@ -1376,9 +1402,18 @@
       store.set("pos:" + s.id, i);
       store.set("last", { id: s.id });
       window.scrollTo({ top: 0 });
-      if (dir && oldHTML) flip(oldHTML, oldH, dir);
-      if (i < total - 1 && !root.querySelector(":scope > .page-corner")) root.insertAdjacentHTML("beforeend", `<button class="page-corner" type="button" aria-label="Наступна сторінка" title="Перегорнути"></button>`);
-      const pc = root.querySelector(":scope > .page-corner"); if (pc) pc.onclick = () => go(1);
+      const spNow = root.querySelector(".page.spread");
+      if (dir && oldSp && spNow) flipSpread(oldPic, oldTxt, dir);
+      else if (dir && oldHTML) flip(oldHTML, oldH, dir);
+      if (spNow) {
+        // куточки сторінок розвороту: правий — далі, лівий — назад
+        $(".sp-txt", spNow).insertAdjacentHTML("beforeend", `<button class="page-corner" type="button" aria-label="Наступна сторінка" title="Перегорнути"></button>`);
+        $(".sp-pic", spNow).insertAdjacentHTML("beforeend", `<button class="page-corner prev" type="button" aria-label="Попередня сторінка" title="Назад"></button>`);
+        spNow.querySelectorAll(".page-corner").forEach((b) => (b.onclick = () => go(b.classList.contains("prev") ? -1 : 1)));
+      } else {
+        if (i < total - 1 && !root.querySelector(":scope > .page-corner")) root.insertAdjacentHTML("beforeend", `<button class="page-corner" type="button" aria-label="Наступна сторінка" title="Перегорнути"></button>`);
+        const pc = root.querySelector(":scope > .page-corner"); if (pc) pc.onclick = () => go(1);
+      }
     }
     function go(d) {
       const n = Math.max(0, Math.min(total - 1, i + d));
@@ -1386,6 +1421,7 @@
     }
     $("#prev").addEventListener("click", () => go(-1));
     $("#next").addEventListener("click", () => go(1));
+    spreadMQ.addEventListener("change", () => render(0));   // розворот ↔ одна сторінка при зміні розміру вікна
     document.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
       if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
