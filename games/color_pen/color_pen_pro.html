@@ -105,6 +105,106 @@ button { font-family:inherit; }
 .btn { font-size:17px; padding:15px; }
 @media (max-width:420px) { .face { width:70px; height:70px; flex-basis:70px; } .txt { font-size:17.5px; } }
 @media (max-height:680px) { .face { width:56px; height:56px; flex-basis:56px; } .txt { font-size:16px; } .card { min-height:90px; } .card .ic { font-size:26px; } }
+
+/* ═════════ стиль СилаВолії: руни, золото, зоряне небо ═════════ */
+#grey { z-index: 2; }
+.btn .pen-ic { border-radius: 50%; object-fit: cover; object-position: 50% 30%; box-shadow: 0 0 0 2px #fff; }
+body { background: radial-gradient(1200px 700px at 50% -10%, #3a2766 0%, #1a1030 55%, #0d0818 100%); }
+#game { border-left: 1px solid rgba(216,180,106,.25); border-right: 1px solid rgba(216,180,106,.25); }
+img.i { width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -.32em; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.icon-btn { background: radial-gradient(circle at 50% 35%, #4b3880, #2a1d4d); box-shadow: inset 0 0 0 2px rgba(216,180,106,.6), 0 3px 8px rgba(0,0,0,.35); width: 40px; height: 40px; flex-basis: 40px; }
+.icon-btn img { width: 26px; height: 26px; object-fit: contain; }
+.icon-btn:hover { box-shadow: inset 0 0 0 2px #ffd23f, 0 0 12px rgba(255,210,63,.45); }
+#top { background: linear-gradient(180deg, rgba(42,29,77,.97), rgba(26,16,48,.97)); border-bottom: 2px solid rgba(216,180,106,.55); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+#title { color: #ffe9a8; font-size: 15px; letter-spacing: .3px; text-shadow: 0 1px 0 #000; }
+.drop { border-color: rgba(216,180,106,.45); }
+.drop.on { animation: dropIn .7s cubic-bezier(.3,1.6,.5,1); }
+@keyframes dropIn { 0% { transform: rotate(180deg) scale(.2); } 100% { transform: rotate(180deg) scale(1); } }
+.scale .end { width: 24px; height: 24px; object-fit: contain; }
+.scale .bar { height: 10px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.scale .bar i { border-color: #ffd23f; box-shadow: 0 0 10px rgba(255,210,63,.7); }
+
+/* лиходій і його слова */
+.villain img { border-color: #8c84a6; }
+.vbub { position: absolute; z-index: 5; right: 12px; bottom: 142px; max-width: min(260px, 62%); background: #fffaf0; color: #2a1b4a; border-radius: 16px; padding: 9px 12px; font-size: 14.5px; font-weight: 800; line-height: 1.35;
+  box-shadow: 0 0 0 2px #d8b46a, 0 8px 18px rgba(0,0,0,.45); animation: bubIn .5s cubic-bezier(.3,1.5,.5,1) both; }
+.vbub::after { content: ""; position: absolute; right: 46px; bottom: -9px; border: 9px solid transparent; border-top-color: #fffaf0; border-bottom: 0; }
+.vbub.good { background: #fff6d6; box-shadow: 0 0 0 2px #ffd23f, 0 0 22px rgba(255,210,63,.55); }
+.vbub b { display: block; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: #8a6cc0; margin-bottom: 2px; }
+@keyframes bubIn { from { opacity: 0; transform: translateY(10px) scale(.85); } }
+@media (max-height:680px) { .vbub { bottom: 110px; font-size: 13px; } }
+
+/* фарба, відсоток, таємна зірочка */
+.ink { background: rgba(20,12,40,.78); box-shadow: inset 0 0 0 1.5px rgba(216,180,106,.5); padding: 4px 12px 4px 4px; }
+.ink .pen-ic { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; box-shadow: 0 0 0 2px #ffd23f; }
+.pct { background: rgba(20,12,40,.78); box-shadow: inset 0 0 0 1.5px rgba(216,180,106,.5); top: 52px; display: flex; align-items: center; gap: 6px; }
+.streak { position: absolute; left: 12px; top: 88px; z-index: 4; background: linear-gradient(90deg, #2ed573, #7bed9f); color: #0f3d22; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 900; box-shadow: 0 0 14px rgba(46,213,115,.55); animation: bubIn .5s both; }
+.hstar { position: absolute; z-index: 1; width: 52px; height: 52px; transform: translate(-50%, -50%); pointer-events: none; }
+.hstar img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 10px #ffd23f); animation: twinkle 1.6s ease-in-out infinite; }
+.hstar.got img { animation: starGot 1s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes twinkle { 50% { transform: scale(1.12) rotate(8deg); } }
+@keyframes starGot { 40% { transform: scale(1.9) rotate(-15deg); } 100% { transform: scale(0) rotate(40deg); opacity: 0; } }
+.toast { position: absolute; z-index: 8; left: 50%; top: 40%; transform: translateX(-50%); background: linear-gradient(135deg, #ffe066, #f6b93b); color: #2a1b4a; font-weight: 900; font-size: 16px; padding: 10px 18px; border-radius: 99px;
+  box-shadow: 0 0 0 3px #fff, 0 10px 30px rgba(0,0,0,.45); display: flex; align-items: center; gap: 8px; white-space: nowrap; animation: toast 2.2s ease forwards; pointer-events: none; }
+.toast img { width: 28px; height: 28px; object-fit: contain; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.8); } 15%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+
+/* діалог */
+#dlg { background: linear-gradient(180deg, #2c1f52 0%, #1d1338 100%); border-top: 0; border-radius: 22px 22px 0 0; margin-top: -14px; position: relative;
+  box-shadow: 0 -2px 0 #d8b46a, 0 -6px 0 rgba(216,180,106,.25), 0 -12px 30px rgba(0,0,0,.45); }
+#dlg::before { content: ""; position: absolute; left: 50%; top: -11px; transform: translateX(-50%) rotate(45deg); width: 16px; height: 16px; background: #ffd23f; box-shadow: 0 0 12px #ffd23f; border-radius: 3px; }
+.face { box-shadow: 0 0 0 4px rgba(255,210,63,.2), 0 0 18px rgba(255,210,63,.35); }
+.who { color: #ffd23f; }
+.txt { color: #f4efff; }
+
+/* картки вчинків: руни у золотій оправі */
+.cards { gap: 10px; }
+.card { --c2: color-mix(in srgb, var(--c) 35%, #2a1d4d); position: relative; overflow: hidden; border: 0; border-radius: 18px; padding: 10px 8px 12px; gap: 6px; min-height: 140px; justify-content: flex-start;
+  background: radial-gradient(130% 80% at 50% 0%, var(--c2) 0%, #2a1d4d 58%, #1c1336 100%);
+  box-shadow: inset 0 0 0 2px rgba(216,180,106,.7), inset 0 0 0 5px #1f1540, inset 0 0 0 6px color-mix(in srgb, var(--c) 55%, transparent), 0 5px 0 color-mix(in srgb, var(--c) 45%, #120b24), 0 10px 20px rgba(0,0,0,.45);
+  animation: deal .55s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: calc(var(--n) * .12s); transition: transform .2s, box-shadow .2s; }
+.card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.18) 50%, transparent 65%); transform: translateX(-120%); transition: transform .7s; pointer-events: none; }
+.card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 2px #ffd23f, inset 0 0 0 5px #1f1540, inset 0 0 0 6px var(--c), 0 9px 0 color-mix(in srgb, var(--c) 45%, #120b24), 0 0 24px color-mix(in srgb, var(--c) 45%, transparent); }
+.card:hover::after { transform: translateX(120%); }
+.card:active { transform: translateY(3px); }
+.card .rune { width: 62px; height: 62px; object-fit: contain; flex: 0 0 auto; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 75%, transparent)); transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.card:hover .rune { transform: scale(1.1) rotate(-8deg); }
+.card b { font-size: 14px; line-height: 1.22; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.card small { margin-top: auto; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, transparent); color: color-mix(in srgb, var(--c) 70%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent); }
+.card .ic { display: none; }
+@keyframes deal { from { opacity: 0; transform: translateY(26px) rotate(-6deg) scale(.85); } }
+@media (max-width:420px) { .card { min-height: 128px; padding: 8px 5px 10px; } .card .rune { width: 52px; height: 52px; } .card b { font-size: 13px; } }
+@media (max-height:680px) { .card { min-height: 100px; } .card .rune { width: 40px; height: 40px; } }
+
+/* кнопки */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; background: linear-gradient(180deg, #7b5cc9, #5a3d9a); box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 4px 0 #2e1d5c, 0 8px 16px rgba(0,0,0,.35); letter-spacing: .4px; }
+.btn.gold { background: linear-gradient(180deg, #ffe680, #f6b93b); color: #2a1b4a; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 4px 0 #a8761b, 0 0 22px rgba(255,210,63,.35); }
+.btn.ghost { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 2px rgba(216,180,106,.5), 0 4px 0 rgba(0,0,0,.3); }
+.btn img.i { width: 1.6em; height: 1.6em; }
+.btn:hover { filter: brightness(1.07); }
+
+/* стартовий і фінальний екрани */
+.screen { background: radial-gradient(circle at 50% 0%, #4a3480 0%, #1c1236 60%, #110b1f 100%); }
+.screen::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .8;
+  background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 30% 8%, #ffd23f, transparent), radial-gradient(1.5px 1.5px at 78% 14%, #fff, transparent), radial-gradient(1px 1px at 88% 32%, #c9b8f2, transparent), radial-gradient(1.5px 1.5px at 8% 46%, #c9b8f2, transparent), radial-gradient(1px 1px at 62% 24%, #fff, transparent), radial-gradient(1.5px 1.5px at 92% 58%, #ffd23f, transparent); }
+.screen h1 { font-size: 30px; letter-spacing: 1px; text-shadow: 0 3px 0 #5a3c00, 0 0 24px rgba(255,210,63,.45); }
+.pen { border-radius: 50%; box-shadow: 0 0 0 4px #1c1236, 0 0 0 7px #d8b46a, 0 0 46px rgba(255,210,63,.55); object-position: 50% 25%; }
+.how { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1.5px rgba(216,180,106,.4); }
+.how .runes { display: flex; justify-content: center; gap: 14px; margin: 2px 0 8px; }
+.how .runes span { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 900; }
+.how .runes img { width: 46px; height: 46px; object-fit: contain; }
+.guide { box-shadow: inset 0 0 0 1.5px rgba(216,180,106,.35); transition: transform .2s; }
+.guide:hover { transform: translateY(-3px); }
+.guide.sel { box-shadow: 0 0 0 3px #ffd23f, 0 0 20px rgba(255,210,63,.35); border-color: transparent; }
+.gallery figcaption { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.gallery figcaption img { width: 16px; height: 16px; object-fit: contain; }
+.friends { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 4px 0 10px; max-width: 440px; }
+.friends figure { margin: 0; width: 72px; }
+.friends img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #ffd23f; box-shadow: 0 0 14px rgba(255,210,63,.4); background: #fff; }
+.friends figcaption { font-size: 10.5px; font-weight: 900; color: #ddd3f7; line-height: 1.2; margin-top: 2px; }
+.stat-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+.stat-row span { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1.5px rgba(216,180,106,.4); border-radius: 99px; padding: 5px 12px; font-weight: 900; font-size: 13.5px; }
+.stat-row img { width: 24px; height: 24px; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -112,12 +212,12 @@ button { font-family:inherit; }
 <div id="game">
   <div id="top" hidden>
     <div class="top-row">
-      <button class="icon-btn" onclick="toStart()" aria-label="На початок">🏠</button>
+      <button class="icon-btn" onclick="toStart()" aria-label="На початок"><img src="../../assets/img/nav/nav-home-b.webp" alt=""></button>
       <div id="title"></div>
       <div class="palette" id="palette"></div>
-      <button class="icon-btn" id="mus" onclick="toggleMusic()" aria-label="Музика">🎵</button>
+      <button class="icon-btn" id="mus" onclick="toggleMusic()" aria-label="Музика"><img src="../../assets/img/icons/icon-sound.webp" alt=""></button>
     </div>
-    <div class="scale"><span title="Тінь">🌑</span><div class="bar"><i id="scale-dot"></i></div><span title="Світло">🌈</span></div>
+    <div class="scale"><img class="end" src="../../assets/img/icons/icon-moon.webp" alt="Тінь" title="Тінь"><div class="bar"><i id="scale-dot"></i></div><img class="end" src="../../assets/img/icons/icon-origin.webp" alt="Світло" title="Світло"></div>
   </div>
   <div id="stage">
     <img id="color-img" alt="">
@@ -137,36 +237,45 @@ const HERO = {
   luna:  { name: 'Луна', img: R + 'assets/img/heroes/luna.jpg',  gift: 'Медальйон: показує, де доброта', brush: 1.15, ink: 1.1, hint: true },
 };
 const PEN = R + 'assets/img/artifacts/farbosvit-s.jpg';
+const IMG = (p, cls = 'i', alt = '') => `<img class="${cls}" src="${R}assets/img/${p}" alt="${alt}">`;
+const RUNE = { power: 'lessons/rune-courage.webp', kind: 'lessons/rune-friendship.webp', smart: 'lessons/rune-insight.webp' };
+const STAR = 'secrets/star.webp';
 const COLORS = ['#ff4757', '#ffa502', '#ffd32a', '#2ed573', '#1e90ff', '#a55eea'];
 
 /* ═════════ шість місць, з яких Тінь украла кольори ═════════ */
 const SCENES = [
   { place: 'Дзеркальне Озеро', bg: 'books/C01/p04-s.jpg', v: 'fear_shadows', vn: 'Тіні Страху',
+    vs: 'Ш-ш-ш… Ми — твої страхи. Поки поруч нема друзів, ми великі-превеликі!', ty: 'Ой… з друзями поруч нам нема кого лякати. Ми світлішаємо!',
     desc: 'З Дзеркального Озера встають Тіні Страху — кожна схожа на чийсь страх. Вода стала сірою, як туман.',
     power: ['💥', 'Розбити віддзеркалення', 'Вода бризнула, тіні розбіглися… але страхи сховалися ще глибше.'],
     kind: ['🤝', 'Сказати страху «я поруч»', 'Друзі взялися за лапки — і Тіні Страху розвіялися, бо страх тане, коли ти не сам.'],
     smart: ['🔦', 'Засвітити медальйон', 'Тіні відступили від світла, і стало видно стежку вздовж берега.'] },
   { place: 'Піски Застиглого Часу', bg: 'books/C03/p05-s.jpg', v: 'hurry_ghost', vn: 'Привид-Поспішайко',
+    vs: 'Швидше! Швидше! Нема часу на кольори — нема часу ні на що!', ty: 'Ух… Виявляється, повільно — це так гарно. Я бачу барви!',
     desc: 'Прозорий вихор кружляє пустелею й кричить: «Швидше! Швидше!» Від поспіху всі барви вицвіли.',
     power: ['🌪️', 'Перегнати вихор', 'Ви мчали так, що закрутилася голова. Привид засміявся й полетів поспішати далі.'],
     kind: ['🐢', 'Запросити посидіти поруч', 'Привид-Поспішайко вперше зупинився… і помітив, які гарні барви ховаються в пісках.'],
     smart: ['⏳', 'Перевернути пісочний годинник', 'Час потік спокійніше, і вихор трохи вгамувався.'] },
   { place: 'Узбережжя Загублених Слів', bg: 'books/C06/p02-s.jpg', v: 'storm', vn: 'Шторм Образи',
+    vs: 'Ніхто не чув моїх тихих слів… То хай тепер чують грім!', ty: 'Мене почули… Тепер я можу бути просто теплим вітерцем.',
     desc: 'Над узбережжям гуде Шторм Образи. Він виріс із проковтнутих слів, яких ніхто не сказав уголос.',
     power: ['⚡', 'Перекричати шторм', 'Слова зіткнулися й загриміли — шторм став ще темнішим.'],
     kind: ['🦋', 'Сказати щирі слова', 'Щирі слова-метелики полетіли до шторму — і він почав танути, мов хмарка на сонці.'],
     smart: ['🐚', 'Послухати Мушлю-Шептуна', 'Мушля прошепотіла, що шторм просто дуже образився. Вітер стих.'] },
   { place: 'Печера ароматів', bg: 'books/C09/p06-s.jpg', v: 'nyukhokrad', vn: 'НюхоКрад',
+    vs: 'Не чіпайте баночки! Зі мною ніхто не дружить — то хоч запахи будуть мої.', ty: 'Запах Дружби! Беріть усі баночки — я хочу ділитися!',
     desc: 'Самотній НюхоКрад сховав усі аромати світу в баночки. Без запахів квіти посіріли й засумували.',
     power: ['🫙', 'Розбити баночки', 'Скло задзвеніло, аромати розлетілися безладно, а НюхоКрад заплакав.'],
     kind: ['🌸', 'Подарувати Запах Дружби', 'НюхоКрад відчув Запах Дружби — і сам відкрив усі баночки!'],
     smart: ['🔄', 'Помінятися ароматами', 'Ви домовилися: одна баночка — одна весела історія. НюхоКрад потроху ділиться.'] },
   { place: 'Площа Вічної Веселки', bg: 'books/D01/p03-s.jpg', v: 'boredom_clot', vn: 'Згусток Нудьги',
+    vs: 'Бу-у-у… Нудно. Сіро. Липко. І так буде завжди-завжди…', ty: 'Хі-хі-хі! Мені вже не нудно! Бульк — і на свято!',
     desc: 'Джерело-Фарбограй ледь цідить сіру воду: у ньому засів Липкий Згусток Нудьги і їсть усі кольори.',
     power: ['🔨', 'Вибити згусток', 'Бульк! Згусток виліз, але бризки нудьги розлетілися по всій площі.'],
     kind: ['😄', 'Влаштувати свято сміху', 'Від дзвінкого сміху Згусток вилетів, як стара жуйка, і розчинився!'],
     smart: ['🫧', 'Прочистити трубу', 'Ви знайшли засмічену трубу — і вода побігла веселіше.'] },
   { place: 'Місто Солодких Мрій', bg: 'books/A03/p02-s.jpg', v: 'tinsum', vn: 'ТіньСум', final: true,
+    vs: 'Хі-хі! Чужі мрії такі яскраві… а своїх у мене ніколи не було.', ty: 'Моя власна веселка! Можна, я намалюю ще одну — для тебе?',
     desc: 'Ось і вона — Тінь ФарбоСвіту! Маленький швидкий ТіньСум тягне мішок із чужими радісними мріями.',
     power: ['🪤', 'Спіймати в пастку', 'ТіньСум попався, але мрії в мішку так і лишилися сірими.'],
     kind: ['🎨', 'Дати йому олівець', 'ТіньСум намалював свою першу веселку — і став головним художником Міста Солодких Мрій!'],
@@ -206,12 +315,12 @@ const AU = {
 };
 function toggleMusic() {
   const m = AU.music; if (!m) return;
-  if (m.paused) { m.play().catch(() => {}); $('mus').textContent = '🎵'; } else { m.pause(); $('mus').textContent = '🔇'; }
+  if (m.paused) { m.play().catch(() => {}); $('mus').innerHTML = IMG('icons/icon-sound.webp', ''); } else { m.pause(); $('mus').innerHTML = IMG('icons/icon-mute.webp', ''); }
 }
 
 /* ═════════ стан ═════════ */
 const $ = (id) => document.getElementById(id);
-const S = { guide: 'fin', i: 0, shade: 0, drops: [], cover: [], kinds: 0, choice: null };
+const S = { guide: 'fin', i: 0, shade: 0, drops: [], cover: [], kinds: 0, choice: null, streak: 0, stars: [], friends: [] };
 
 /* ═════════ стартовий екран ═════════ */
 function toStart() {
@@ -221,18 +330,18 @@ function toStart() {
     <a class="icon-btn" href="../../school.html" style="position:absolute;top:12px;left:12px" aria-label="Назад">✕</a>
     <img class="pen" src="${PEN}" alt="Олівець ФарбоСвіт">
     <h1>ТІНЬ ФАРБОСВІТУ</h1><h2>ПРИГОДА З ОЛІВЦЕМ</h2>
-    <p class="lead">Хтось украв кольори з шести куточків СилаВолії! Олівець «ФарбоСвіт» втілює не бажання, а почуття — тож чим добріший твій вчинок, тим більше фарби в олівці.</p>
-    <div class="how">1. Обери вчинок: <b style="color:#ff6b6b">силу</b>, <b style="color:#ffa502">кмітливість</b> чи <b style="color:#2ed573">доброту</b>.<br>2. Розфарбуй сіру картинку пальцем або мишкою.<br>3. Розфарбуй ${NEED}% — і отримаєш краплю кольору для веселки 🌈</div>
+    <p class="lead">Хтось украв кольори з шести куточків СилаВолії! Олівець «ФарбоСвіт» втілює не бажання, а почуття — тож чим добріший твій вчинок, тим більше фарби в олівці. А в кожній сірій картині ховається <b style="color:var(--gold)">таємна зірочка</b> — знайди її пензлем!</p>
+    <div class="how"><div class="runes"><span>${IMG(RUNE.power, "")}<b style="color:#ff6b6b">СИЛА</b></span><span>${IMG(RUNE.smart, "")}<b style="color:#ffa502">КМІТЛИВІСТЬ</b></span><span>${IMG(RUNE.kind, "")}<b style="color:#2ed573">ДОБРОТА</b></span></div>1. Вислухай лиходія й обери вчинок-руну.<br>2. Розфарбуй сіру картинку пальцем або мишкою.<br>3. Розфарбуй ${NEED}% — і отримаєш краплю кольору для веселки.<br>4. Таємна зірочка доливає фарби, а <b>серія доброти</b> робить олівець ще сильнішим!</div>
     <p class="lead" style="margin:10px 0 0"><b>Хто піде з тобою?</b></p>
     <div class="guides">${Object.entries(HERO).map(([id, h]) => `<button class="guide ${id === S.guide ? 'sel' : ''}" data-g="${id}"><img src="${h.img}" alt=""><b>${h.name}</b><small>${h.gift}</small></button>`).join('')}</div>
-    <button class="btn gold big" onclick="startGame()">🎨 ПОЧАТИ ПРИГОДУ</button>
-    ${save.best ? `<div class="best">Найкраща веселка: ${save.best} з 6 крапель ${save.endings.includes('rainbow') ? '· 🌈 фінал відкрито' : ''}</div>` : ''}`;
+    <button class="btn gold big" onclick="startGame()">${IMG("icons/icon-sparkle.webp")} ПОЧАТИ ПРИГОДУ</button>
+    ${save.best ? `<div class="best">Найкраща веселка: ${save.best} з 6 крапель ${save.endings.includes('rainbow') ? '· веселковий фінал відкрито' : ''}${save.stars ? ` · зірочок: ${save.stars} з 6` : ''}</div>` : ''}`;
   sc.querySelectorAll('.guide').forEach((b) => b.onclick = () => { S.guide = b.dataset.g; sc.querySelectorAll('.guide').forEach((x) => x.classList.toggle('sel', x === b)); AU.init(); AU.tone(880, 'triangle', .08, .05); });
 }
 
 function startGame() {
   AU.init(); if (AU.music.paused) AU.music.play().catch(() => {});
-  S.i = 0; S.shade = 0; S.drops = []; S.cover = []; S.kinds = 0;
+  S.i = 0; S.shade = 0; S.drops = []; S.cover = []; S.kinds = 0; S.streak = 0; S.stars = []; S.friends = [];
   $('screen').hidden = true; $('top').hidden = false; $('dlg').hidden = false;
   $('palette').innerHTML = COLORS.map((c) => `<span class="drop" style="--c:${c}"></span>`).join('');
   updateScale(); loadScene();
@@ -254,16 +363,17 @@ function loadScene() {
   stopPaint(); S.painted = false;
   const sc = SCENES[S.i];
   $('title').textContent = `${S.i + 1}/6 · ${sc.place}`;
-  const st = $('stage'); st.querySelectorAll('.villain,.ink,.pct').forEach((e) => e.remove());
-  st.insertAdjacentHTML('beforeend', `<div class="villain" id="villain"><img src="${V(sc.v)}" alt="${sc.vn}"><img class="after" src="${V(sc.v, true)}" alt=""><span class="name">${sc.vn}</span></div>`);
+  const st = $('stage'); st.querySelectorAll('.villain,.ink,.pct,.vbub,.hstar,.streak,.toast').forEach((e) => e.remove());
+  st.insertAdjacentHTML('beforeend', `<div class="villain" id="villain"><img src="${V(sc.v)}" alt="${sc.vn}"><img class="after" src="${V(sc.v, true)}" alt=""><span class="name">${sc.vn}</span></div><div class="vbub" id="vbub"><b>${sc.vn}</b>${sc.vs}</div>`);
+  placeStar();
   const img = $('color-img');
   img.onload = () => { drawGrey(); };
   img.src = R + sc.bg;
   if (img.complete && img.naturalWidth) drawGrey();
   const order = HERO[S.guide].hint ? ['kind', 'smart', 'power'] : shuffle(['power', 'kind', 'smart']);
   say(S.guide, sc.desc + ' ' + GUIDE_LINES[S.guide].start, `<div class="cards">${order.map((t) => {
-    const [ic, title] = sc[t], c = CHOICE[t];
-    return `<button class="card" data-t="${t}" style="--c:${c.c}"><span class="ic">${ic}</span><b>${title}</b>${HERO[S.guide].hint || S.i < 1 ? `<small>${c.label}</small>` : ''}</button>`;
+    const [, title] = sc[t], c = CHOICE[t];
+    return `<button class="card" data-t="${t}" style="--c:${c.c};--n:${order.indexOf(t)}">${IMG(RUNE[t], 'rune')}<b>${title}</b>${HERO[S.guide].hint || S.i < 1 ? `<small>${c.label}</small>` : ''}</button>`;
   }).join('')}</div>`);
   $('dlg').querySelectorAll('.card').forEach((b) => b.onclick = () => choose(b.dataset.t));
 }
@@ -283,16 +393,18 @@ function drawGrey() {
   for (let k = 0; k < p.length; k += 4) { const y = (p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11) * .82 + 18; p[k] = y; p[k + 1] = y; p[k + 2] = y + 8; }
   ctx.putImageData(d, 0, 0);
   G = { ctx, cw, ch };
+  if (HERO[S.guide].hint && S.star) { const [sx, sy] = [S.star.x * cw, S.star.y * ch]; const gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, 34); gr.addColorStop(0, 'rgba(255,224,120,.55)'); gr.addColorStop(1, 'rgba(255,224,120,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(sx, sy, 34, 0, 7); ctx.fill(); }
 }
 
 function choose(t) {
   const sc = SCENES[S.i], c = CHOICE[t]; S.choice = t;
-  S.shade += c.shift; updateScale(); if (t === 'kind') S.kinds++;
+  S.shade += c.shift; updateScale(); if (t === 'kind') { S.kinds++; S.streak++; S.friends.push(S.i); } else S.streak = 0;
+  const vb = $('vbub'); if (vb) { vb.className = 'vbub' + (t === 'kind' ? ' good' : ''); vb.innerHTML = `<b>${sc.vn}</b>${t === 'kind' ? sc.ty : t === 'smart' ? 'Хм… А ти кмітлива душа. Гаразд, трохи відступлю.' : 'Ай! Ну й нехай… Я ще повернуся — і буду сірішим!'}`; void vb.offsetWidth; vb.style.animation = 'none'; void vb.offsetWidth; vb.style.animation = ''; }
   const vil = $('villain'); vil.classList.add(t);
   if (t === 'power') { AU.boom(); $('stage').classList.remove('shake'); void $('stage').offsetWidth; $('stage').classList.add('shake'); }
   else if (t === 'kind') { AU.chime(); const f = document.createElement('div'); f.className = 'flash'; $('stage').appendChild(f); setTimeout(() => f.remove(), 700); }
   else AU.smart();
-  say(S.guide, sc[t][2], `<button class="btn gold" id="go">🖍️ РОЗФАРБУВАТИ СВІТ</button>`);
+  say(S.guide, sc[t][2], `<button class="btn gold" id="go">${IMG('artifacts/farbosvit-s.jpg', 'i pen-ic')} РОЗФАРБУВАТИ СВІТ</button>`);
   $('go').onclick = startPaint;
 }
 
@@ -303,19 +415,23 @@ function startPaint() {
   if (!G) drawGrey();
   S.painted = true;
   const r = Math.max(22, Math.min(G.cw, G.ch) * .075) * h.brush;
-  const total = G.cw * G.ch * 1.3 / (2 * r) * c.ink * h.ink;
+  const bonus = S.choice === 'kind' && S.streak >= 2 ? 1 + Math.min(3, S.streak - 1) * .15 : 1;
+  const total = G.cw * G.ch * 1.3 / (2 * r) * c.ink * h.ink * bonus;
   P = { r, total, left: total, last: null, down: false, tick: 0 };
   const st = $('stage'); st.classList.add('paint');
-  st.insertAdjacentHTML('beforeend', `<div class="ink">🖍️<div class="bar"><i id="inkbar"></i></div></div><div class="pct" id="pct">🎨 0% · треба ${NEED}%</div>`);
+  const vb = $('vbub'); if (vb) vb.remove();
+  st.insertAdjacentHTML('beforeend', `<div class="ink">${IMG('artifacts/farbosvit-s.jpg', 'pen-ic')}<div class="bar"><i id="inkbar"></i></div></div><div class="pct" id="pct">0% · треба ${NEED}%</div>${bonus > 1 ? `<div class="streak">Серія доброти ×${S.streak} · більше фарби!</div>` : ''}`);
   say(S.guide, GUIDE_LINES[S.guide].paint + (S.choice === 'power' ? ' Ой… після сили фарби в олівці зовсім мало.' : S.choice === 'smart' ? ' Фарби — половинка олівця.' : ''),
     `<button class="btn" id="done">✓ ГОТОВО</button>`);
+  if (!S.stars.includes(S.i)) say(S.guide, GUIDE_LINES[S.guide].paint + ' ' + (HERO[S.guide].hint ? 'Медальйон світиться там, де ховається таємна зірочка!' : 'Десь під сірим ховається таємна зірочка…') + (S.choice === 'power' ? ' Ой… після сили фарби в олівці зовсім мало.' : S.choice === 'smart' ? ' Фарби — половинка олівця.' : ''), `<button class="btn" id="done">✓ ГОТОВО</button>`);
   $('done').onclick = finishPaint;
   const cv = $('grey');
   cv.onpointerdown = (e) => { if (!P) return; P.down = true; P.last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} stroke(P.last, P.last); };
   cv.onpointermove = (e) => { if (!P || !P.down) return; const q = pos(e); stroke(P.last, q); P.last = q; };
   cv.onpointerup = cv.onpointercancel = () => { if (P) { P.down = false; measure(); } };
 }
-function pos(e) { const b = $('grey').getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
+// координати пальця → у пікселі полотна (сцена могла розтягнутися, коли змінилася висота діалогу)
+function pos(e) { const b = $('grey').getBoundingClientRect(); return [(e.clientX - b.left) * (G.cw / b.width), (e.clientY - b.top) * (G.ch / b.height)]; }
 function stroke(a, b) {
   if (!P || P.left <= 0) return;
   const ctx = G.ctx, dist = Math.hypot(b[0] - a[0], b[1] - a[1]) || P.r * .5;
@@ -324,6 +440,7 @@ function stroke(a, b) {
   ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] + .01, b[1]); ctx.stroke();
   P.left -= dist; $('inkbar').style.width = Math.max(0, P.left / P.total * 100) + '%';
   if (++P.tick % 6 === 0) { AU.brush(); measure(); }
+  checkStar(b);
   if (P.left <= 0) { measure(); setTimeout(finishPaint, 500); }
 }
 function measure() {
@@ -331,7 +448,7 @@ function measure() {
   const d = G.ctx.getImageData(0, 0, G.cw, G.ch).data; let clear = 0, n = 0;
   for (let y = 2; y < G.ch; y += 8) for (let x = 2; x < G.cw; x += 8) { n++; if (d[(y * G.cw + x) * 4 + 3] < 40) clear++; }
   const pct = Math.round(clear / n * 100);
-  const el = $('pct'); if (el) { el.textContent = `🎨 ${pct}% · треба ${NEED}%`; el.style.color = pct >= NEED ? '#7bed9f' : '#fff'; }
+  const el = $('pct'); if (el) { el.textContent = `${pct}% · треба ${NEED}%`; el.style.color = pct >= NEED ? '#7bed9f' : '#fff'; }
   return pct;
 }
 function stopPaint() { P = null; const st = $('stage'); if (st) st.classList.remove('paint'); const cv = $('grey'); if (cv) cv.onpointerdown = cv.onpointermove = cv.onpointerup = null; }
@@ -343,8 +460,8 @@ function finishPaint() {
   if (got) { S.drops.push(S.i); $('palette').children[S.i].classList.add('on'); AU.drop(); }
   else AU.tone(220, 'sine', .4, .06);
   const sc = SCENES[S.i];
-  const msg = got ? `Є крапля кольору! ${sc.place} знову сяє.` : S.choice === 'power' ? 'Сила не дала олівцю фарби — крапля кольору не з’явилася. Може, наступного разу спробувати доброту?' : `Розфарбовано ${pct}% — трішки не вистачило до краплі.`;
-  say(S.guide, msg, `<button class="btn gold" id="next">${sc.final ? '🌈 ФІНАЛ' : 'ДАЛІ ▶ ' + SCENES[S.i + 1].place}</button>`);
+  const msg = got ? `Є крапля кольору! ${sc.place} знову сяє.${S.choice === 'kind' ? ` А ${sc.vn} тепер — наш друг!` : ''}${S.stars.includes(S.i) ? ' І таємну зірочку знайдено!' : ''}` : S.choice === 'power' ? 'Сила не дала олівцю фарби — крапля кольору не з’явилася. Може, наступного разу спробувати доброту?' : `Розфарбовано ${pct}% — трішки не вистачило до краплі.`;
+  say(S.guide, msg, `<button class="btn gold" id="next">${sc.final ? IMG('icons/icon-origin.webp') + ' ФІНАЛ' : 'ДАЛІ ▶ ' + SCENES[S.i + 1].place}</button>`);
   $('next').onclick = () => { if (sc.final) return ending(); S.i++; loadScene(); };
 }
 
@@ -353,22 +470,41 @@ function ending() {
   stopPaint();
   const n = S.drops.length;
   const type = n >= 5 ? 'rainbow' : n >= 3 ? 'keeper' : 'grey';
-  save.best = Math.max(save.best, n); if (!save.endings.includes(type)) save.endings.push(type); persist();
+  save.best = Math.max(save.best, n); save.stars = Math.max(save.stars || 0, S.stars.length); if (!save.endings.includes(type)) save.endings.push(type); persist();
   const T = {
     rainbow: ['СЕРЦЕ ВЕСЕЛКИ', 'Усі краплі злилися у величезну веселку! ТіньСум узяв пензлик і став головним художником Міста Солодких Мрій, а ФарбоСвіт сяє, як ніколи.'],
     keeper: ['ХРАНИТЕЛЬ КОЛЬОРІВ', 'Більша частина світу знову кольорова! Деякі куточки ще сіренькі — але тепер ти знаєш, яка фарба найсильніша.'],
     grey: ['ТІНЬ ЩЕ ТУТ', 'Світ лишився майже сірим: олівець ФарбоСвіт малює почуттями, а не силою. Спробуй іще раз — з добротою!'],
   }[type];
+  if (type === 'grey' && S.kinds >= 4) T[1] = 'Серце в тебе добре — усі лиходії стали друзями! Але картини ще сіренькі: наступного разу розфарбовуй сміливіше, щоб зібрати краплі веселки.';
   const sc = $('screen'); sc.hidden = false;
   sc.innerHTML = `<h2 style="margin-top:6px">ФІНАЛ ПРИГОДИ</h2><h1>${T[0]}</h1>
     ${type === 'rainbow' ? `<div class="morph"><img src="${V('tinsum')}" alt=""><img class="after" src="${V('tinsum', true)}" alt="ТіньСум-художник"></div>` : ''}
     <div class="palette" style="justify-content:center;margin:6px 0 10px">${COLORS.map((c, i) => `<span class="drop ${S.drops.includes(i) ? 'on' : ''}" style="--c:${c};width:28px;height:34px"></span>`).join('')}</div>
     <p class="lead">${T[1]}</p>
-    <p class="lead" style="margin-bottom:4px"><b style="color:var(--gold)">Твоя галерея</b> — ${n} з 6 крапель, добрих вчинків: ${S.kinds}</p>
-    <div class="gallery">${SCENES.map((s, i) => { const p = S.cover[i] || 0; return `<figure><img src="${R + s.bg}" alt="" style="filter:grayscale(${Math.max(0, 1 - p / NEED).toFixed(2)})"><figcaption>${S.drops.includes(i) ? '🌈' : '🌑'} ${p}%</figcaption></figure>`; }).join('')}</div>
-    <button class="btn gold big" onclick="startGame()">🎨 ЗІГРАТИ ЩЕ РАЗ</button>
-    <button class="btn ghost big" onclick="toStart()">👥 ОБРАТИ ІНШОГО ГЕРОЯ</button>`;
+    <div class="stat-row"><span>${IMG('icons/icon-origin.webp', '')} крапель: ${n} з 6</span><span>${IMG(RUNE.kind, '')} добрих вчинків: ${S.kinds}</span><span>${IMG(STAR, '')} зірочок: ${S.stars.length} з 6</span></div>
+    ${S.friends.length ? `<p class="lead" style="margin:4px 0"><b style="color:var(--gold)">Нові друзі ФарбоСвіту</b></p><div class="friends">${S.friends.map((i) => `<figure><img src="${V(SCENES[i].v, true)}" alt=""><figcaption>${SCENES[i].vn}</figcaption></figure>`).join('')}</div>` : ''}
+    <p class="lead" style="margin-bottom:4px"><b style="color:var(--gold)">Твоя галерея</b></p>
+    <div class="gallery">${SCENES.map((s, i) => { const p = S.cover[i] || 0; return `<figure><img src="${R + s.bg}" alt="" style="filter:grayscale(${Math.max(0, 1 - p / NEED).toFixed(2)})"><figcaption>${IMG(S.drops.includes(i) ? 'icons/icon-origin.webp' : 'icons/icon-moon.webp', '')}${S.stars.includes(i) ? IMG(STAR, '') : ''} ${p}%</figcaption></figure>`; }).join('')}</div>
+    <button class="btn gold big" onclick="startGame()">${IMG("icons/icon-sparkle.webp")} ЗІГРАТИ ЩЕ РАЗ</button>
+    <button class="btn ghost big" onclick="toStart()">${IMG("icons/icon-paw.webp")} ОБРАТИ ІНШОГО ГЕРОЯ</button>`;
   AU.chime();
+}
+
+/* ═════════ таємна зірочка під сірою фарбою ═════════ */
+function placeStar() {
+  // випадкове місце: не під панелями зліва вгорі й не під лиходієм справа внизу
+  S.star = { x: .18 + Math.random() * .5, y: .3 + Math.random() * .45 };
+  if (S.stars.includes(S.i)) return;
+  $('grey').insertAdjacentHTML('beforebegin', `<div class="hstar" id="hstar" style="left:${S.star.x * 100}%;top:${S.star.y * 100}%">${IMG(STAR, '')}</div>`);
+}
+function checkStar(q) {
+  if (!P || !S.star || S.stars.includes(S.i) || !G) return;
+  const sx = S.star.x * G.cw, sy = S.star.y * G.ch;
+  if (Math.hypot(q[0] - sx, q[1] - sy) > P.r + 10) return;
+  S.stars.push(S.i); const el = $('hstar'); if (el) el.classList.add('got');
+  P.left = Math.min(P.total, P.left + P.total * .35); $('inkbar').style.width = (P.left / P.total * 100) + '%';
+  AU.drop(); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `${IMG(STAR, '')} Таємна зірочка! +фарба`; $('stage').appendChild(t); setTimeout(() => t.remove(), 2300);
 }
 
 window.addEventListener('resize', () => { if (!S.painted && !$('top').hidden) drawGrey(); });
