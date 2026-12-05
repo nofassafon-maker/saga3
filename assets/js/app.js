@@ -1324,7 +1324,7 @@
       flipEnd = done;
     }
     /* ---------- розворот книжки (як у Gemini Storybook): ілюстрація ліворуч, текст праворуч ---------- */
-    const spreadMQ = matchMedia("(min-width: 761px) and (min-height: 560px)");
+    const spreadMQ = matchMedia("(min-width: 761px) and (min-height: 560px), (orientation: landscape) and (max-height: 559px) and (min-width: 560px)");
     const noCorner = (h) => h.replace(/<button class="page-corner[^"]*"[^>]*><\/button>/g, "");
     // перегортається лише половина: вперед — правий аркуш лягає ліворуч (на звороті — нова ілюстрація), назад — навпаки
     function flipSpread(oldPic, oldTxt, dir) {
@@ -1339,13 +1339,24 @@
       const stage = document.createElement("div");
       stage.className = "sp-stage " + (fwd ? "fwd" : "back");
       stage.innerHTML = fwd
-        ? `<div class="sp-cover" style="${box(np)}">${ghost(oldPic)}</div><div class="sp-leaf" style="${box(nt)}"><div class="sp-face front">${ghost(oldTxt)}</div><div class="sp-face rear">${ghost(newPic)}</div></div>`
-        : `<div class="sp-cover" style="${box(nt)}">${ghost(oldTxt)}</div><div class="sp-leaf" style="${box(np)}"><div class="sp-face front">${ghost(oldPic)}</div><div class="sp-face rear">${ghost(newTxt)}</div></div>`;
+        ? `<div class="sp-cover" style="${box(np)}">${ghost(oldPic)}</div><div class="sp-leaf" style="${box(nt)}"><div class="sp-face front">${ghost(oldTxt)}</div><div class="sp-face rear" style="right:auto;width:${np.offsetWidth}px">${ghost(newPic)}</div></div>`
+        : `<div class="sp-cover" style="${box(nt)}">${ghost(oldTxt)}</div><div class="sp-leaf" style="${box(np)}"><div class="sp-face front">${ghost(oldPic)}</div><div class="sp-face rear" style="left:auto;width:${nt.offsetWidth}px">${ghost(newTxt)}</div></div>`;
       root.append(stage); root.classList.add("flipping"); rustle();
       const done = () => { clearTimeout(timer); stage.remove(); root.classList.remove("flipping"); flipEnd = null; };
       const timer = setTimeout(done, 950);
       flipEnd = done;
     }
+    // текст розвороту має вміститися на сторінці: за потреби трохи зменшуємо шрифт (не менше 80%)
+    function fitSpread() {
+      const t = root.querySelector(".page.spread .sp-txt");
+      if (!t) return;
+      t.style.fontSize = "";
+      const base = parseFloat(getComputedStyle(t).fontSize);
+      for (let k = 1; t.scrollHeight > t.clientHeight + 1 && k > 0.81; ) { k -= 0.04; t.style.fontSize = (base * k).toFixed(1) + "px"; }
+    }
+    let fitT = 0;
+    addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitSpread, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSpread);
     function render(dir) {
       const oldSp = dir && root.querySelector(".page.spread");
       const oldPic = oldSp ? noCorner($(".sp-pic", oldSp).outerHTML) : "", oldTxt = oldSp ? noCorner($(".sp-txt", oldSp).outerHTML) : "";
@@ -1403,6 +1414,7 @@
       store.set("last", { id: s.id });
       window.scrollTo({ top: 0 });
       const spNow = root.querySelector(".page.spread");
+      fitSpread();
       if (dir && oldSp && spNow) flipSpread(oldPic, oldTxt, dir);
       else if (dir && oldHTML) flip(oldHTML, oldH, dir);
       if (spNow) {
@@ -1445,6 +1457,7 @@
       store.set("fs", fs);
       const t = $(".txt", root);
       if (t) t.style.setProperty("--fs", fs + "rem");
+      fitSpread();
     }
     /* нічне читання без відволікань */
     const focusBtn = $("#focus");

@@ -2182,7 +2182,7 @@ img.bi.hc-mini { width: 1.7em; height: 1.7em; border-radius: 50%; object-fit: co
 .speak-btn .bi { width: 24px; height: 24px; }
 .speak-btn[aria-pressed="true"] { background: var(--luna); color: #fff; border-color: var(--luna); }
 @media (max-width: 760px) { .speak-btn span { display: none; } }
-@media (min-width: 761px) and (min-height: 560px) {
+@media (min-width: 761px) and (min-height: 560px), (orientation: landscape) and (max-height: 559px) and (min-width: 560px) {
   /* темна сцена, коли на екрані обкладинка або розворот */
   body.reader:has(#book .page.spread, #book .page.first) { background: radial-gradient(ellipse at 50% 38%, #3b2b5e 0%, #1f1637 55%, #120c22 100%) fixed; }
   body.reader:has(#book .page.spread, #book .page.first) .reader-top { background: rgba(18, 12, 34, .86); border-color: #2e2448; }
@@ -2262,4 +2262,32 @@ img.bi.hc-mini { width: 1.7em; height: 1.7em; border-radius: 50%; object-fit: co
   #book .page.first .pic { position: relative; width: max-content; margin: 0 auto; }
   #book .page.first .pic::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; border-radius: 6px 0 0 6px; pointer-events: none; z-index: 1;
     background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .12) 45%, rgba(0, 0, 0, .18)); }
+}
+
+/* ================= Читалка на телефоні горизонтально: компактні шапка й панель, розворот на всю висоту ================= */
+@media (orientation: landscape) and (max-height: 559px) and (min-width: 560px) {
+  body.reader .reader-top .wrap { min-height: 40px; gap: 8px; padding-top: 0; padding-bottom: 0; }
+  body.reader .reader-top::after { height: 2px; }
+  body.reader .reader-top .rainbow-bar { display: none; }
+  body.reader .reader-title { font-size: 1rem; }
+  body.reader .reader-top .tools .icon-btn { width: 34px; height: 34px; font-size: .85rem; }
+  body.reader .reader-top .icon-btn .bi { width: 22px; height: 22px; }
+  body.reader .reader-top > .wrap > .icon-btn { width: 34px; height: 34px; }
+  body.reader .pager { padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); }
+  body.reader .pager .wrap { gap: 10px; }
+  body.reader .pager .btn { padding: 5px 16px; min-height: 36px; }
+  body.reader .speak-btn span { display: none; }
+  #book.book { --bx: 10px; --by: 6px; padding: var(--by) var(--bx) 56px; }
+  #book .page.spread { --ph: calc(100vh - 118px); --ph: calc(100dvh - 118px); margin-top: 2px; padding: 6px 12px 10px 6px; border-radius: 10px; }
+  #book .page.spread .sp-txt { width: min(calc(100vw - var(--pw) - 64px), 640px); font-size: calc(var(--fs, 1.2rem) * .86); line-height: 1.55;
+    padding: 10px clamp(16px, 3vw, 28px) 22px; justify-content: safe center; }
+  #book .page.spread .sp-txt p:first-child::first-letter { font-size: 2.5em; padding: 4px 8px 0 0; }
+  #book .page.spread .sp-no { bottom: 6px; font-size: .72rem; }
+  #book .page.spread .page-corner { width: 38px; height: 38px; }
+  #book .page.spread .page-corner:hover, #book .page.spread .page-corner:focus-visible { width: 60px; height: 60px; }
+  #book .page.first .pic img { max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); }
+  #book > .page-corner { display: none; }
+  /* сторінки без розвороту (лише текст, лише картинка, кінець) — теж уміщаються між шапкою й панеллю */
+  #book .page.text-only .txt { font-size: calc(var(--fs, 1.2rem) * .9); padding: 14px 22px; }
+  #book .page.has-img:not(.has-text):not(.first) .pic img { max-height: calc(100dvh - 130px); }
 }
